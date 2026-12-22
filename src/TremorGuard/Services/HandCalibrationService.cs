@@ -222,14 +222,19 @@ namespace TremorGuard.Services
                 result.ClickDebounceMs = clickDebounce;
                 result.ClickFreezeMs = clickFreeze;
                 result.KeyDebounceMs = keyDebounce;
+                result.Language = baseline.Language;
 
-                string summary =
-                    $"• Зафиксировано колебаний руки (90%): {p90Radius:F1} px (пик скорости: {p95Speed:F0} px/с)\n" +
-                    $"• Случайных кликов за тест: {ClickCount}\n\n" +
-                    $"Подобраны параметры:\n" +
-                    $"— Сглаживание: {(int)Math.Round(strength * 100)}%, зона удержания: {deadzone} px\n" +
-                    $"— Порог рывка: {maxSpeed} px/с, скорость на кнопках: {(int)Math.Round(slowdown * 100)}%\n" +
-                    $"— Анти-дребезг кликов: {clickDebounce} мс, удержание клика: {clickFreeze} мс";
+                string summary = LocalizationService.F(
+                    "CalSummary",
+                    p90Radius,
+                    p95Speed,
+                    ClickCount,
+                    (int)Math.Round(strength * 100),
+                    deadzone,
+                    maxSpeed,
+                    (int)Math.Round(slowdown * 100),
+                    clickDebounce,
+                    clickFreeze);
 
                 return (result, summary);
             }

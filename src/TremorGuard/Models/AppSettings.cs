@@ -30,5 +30,6 @@ namespace TremorGuard.Models
         [DataMember] public bool StartWithWindows { get; set; } = false;
         [DataMember] public bool StartMinimized { get; set; } = false;
         [DataMember] public string ThemeMode { get; set; } = "Dark";
+        [DataMember] public string Language { get; set; } = "en";
     }
 }

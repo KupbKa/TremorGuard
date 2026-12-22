@@ -18,56 +18,72 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Верхняя панель статуса, темы и главной кнопки -->
-        <Border Grid.Row="0"
-                Background="{DynamicResource BgCard}"
-                BorderBrush="{DynamicResource BorderCard}"
-                BorderThickness="1.5"
-                CornerRadius="12"
-                Padding="18"
-                Margin="0,0,0,16">
-            <Grid>
+        <!-- Верхняя панель языка, темы, статуса и главной кнопки -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <Grid Margin="0,0,0,10">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
-                    <TextBlock x:Name="StatusTitleText"
-                               Text="▶ ФИЛЬТРЫ АКТИВНЫ"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="#60A5FA"/>
-                    <TextBlock x:Name="StatsText"
-                               Text="Отфильтровано: 0 кликов, 0 нажатий клавиш · Пауза: Ctrl+Alt+P"
-                               FontSize="14"
-                               Foreground="{DynamicResource TextSecondary}"
-                               TextWrapping="Wrap"
-                               Margin="0,6,0,0"/>
-                </StackPanel>
+                <Button x:Name="LanguageButton"
+                        Grid.Column="0"
+                        Style="{StaticResource AccessibleButtonStyle}"
+                        Click="LanguageButton_Click"
+                        Height="46"
+                        Padding="18,0"
+                        FontSize="16"
+                        Content="🌐 English / Русский"/>
 
                 <Button x:Name="ThemeButton"
-                        Grid.Column="1"
-                        Style="{StaticResource AccessibleButtonStyle}"
-                        Click="ThemeButton_Click"
-                        Height="54"
-                        Margin="0,0,10,0"
-                        Padding="14,0"
-                        Content="Тема: Тёмная"/>
-
-                <Button x:Name="MasterToggleButton"
                         Grid.Column="2"
                         Style="{StaticResource AccessibleButtonStyle}"
-                        Click="MasterToggleButton_Click"
-                        MinWidth="215"
-                        Height="54"
-                        FontSize="16"
-                        FontWeight="Bold"
+                        Click="ThemeButton_Click"
+                        Height="46"
                         Padding="18,0"
-                        Content="⏸ Поставить на паузу"/>
+                        FontSize="15"
+                        Content="Theme: Dark"/>
             </Grid>
-        </Border>
+
+            <Border Background="{DynamicResource BgCard}"
+                    BorderBrush="{DynamicResource BorderCard}"
+                    BorderThickness="1.5"
+                    CornerRadius="12"
+                    Padding="18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="StatusTitleText"
+                                   Text="▶ FILTERS ACTIVE"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#60A5FA"/>
+                        <TextBlock x:Name="StatsText"
+                                   Text=""
+                                   FontSize="14"
+                                   Foreground="{DynamicResource TextSecondary}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <Button x:Name="MasterToggleButton"
+                            Grid.Column="1"
+                            Style="{StaticResource AccessibleButtonStyle}"
+                            Click="MasterToggleButton_Click"
+                            MinWidth="220"
+                            Height="54"
+                            FontSize="16"
+                            FontWeight="Bold"
+                            Padding="18,0"
+                            Content="⏸ Pause Filters"/>
+                </Grid>
+            </Border>
+        </StackPanel>
 
         <!-- Основной блок настроек -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
@@ -80,8 +96,9 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
-                            <TextBlock Text="Не знаете, какие значения выбрать?" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-                            <TextBlock Text="Пройдите 8-секундный тест: просто держите мышку на одном месте, а программа сама замерит дрожь и случайные клики."
+                            <TextBlock x:Name="CalCardTitleText" Text="Not sure which values to choose?" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock x:Name="CalCardDescText"
+                                       Text=""
                                        FontSize="14"
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource TextSecondary}"
@@ -115,7 +132,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="85"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Сила сглаживания:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="SmoothStrengthLabel" Text="Smoothing strength:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="SmoothingSlider" Grid.Column="1" Minimum="0.1" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="SmoothingValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -126,7 +143,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="85"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Зона нечувствительности:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="DeadzoneLabel" Text="Hold-still deadzone:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="DeadzoneSlider" Grid.Column="1" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="DeadzoneValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -144,7 +161,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Порог рывка (скорость):" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="JerkSpeedLabel" Text="Jerk speed threshold:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="MaxSpeedSlider" Grid.Column="1" Minimum="1000" Maximum="6000" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="MaxSpeedValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -166,7 +183,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="85"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Скорость на кнопке:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="ButtonSpeedLabel" Text="Speed on buttons:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="SlowdownSlider" Grid.Column="1" Minimum="0.2" Maximum="0.9" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="SlowdownValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -188,7 +205,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="85"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Блокировать повтор до:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="ClickRepeatLabel" Text="Block repeat within:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="ClickDebounceSlider" Grid.Column="1" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="ClickDebounceValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -212,7 +229,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="85"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Удерживать точку клика:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="ClickHoldLabel" Text="Hold click position:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="ClickFreezeSlider" Grid.Column="1" Minimum="50" Maximum="400" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="ClickFreezeValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
@@ -234,7 +251,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="85"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Блокировать повтор до:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="KeyRepeatLabel" Text="Block repeat within:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
                             <Slider x:Name="KeyDebounceSlider" Grid.Column="1" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="KeyDebounceValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>

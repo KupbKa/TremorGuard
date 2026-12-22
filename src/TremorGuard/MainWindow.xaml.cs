@@ -34,6 +34,7 @@ namespace TremorGuard
 
             _settings = _settingsService.Load();
             _settings.StartWithWindows = StartupService.IsEnabled();
+            LocalizationService.CurrentLanguage = _settings.Language ?? "en";
 
             InitializeEngine();
             LoadSettingsToUi();
@@ -137,8 +138,10 @@ namespace TremorGuard
 
             _isLoadingUi = false;
             ApplyTheme(_settings.ThemeMode);
+            ApplyLocalization();
             UpdateValueLabels();
             UpdateMasterStatusUi();
+            UpdateStatsText();
         }
 
         private void ApplySettingsToFilters()
@@ -213,27 +216,74 @@ namespace TremorGuard
             bool active = _settings.MasterEnabled;
             bool isLight = string.Equals(_settings.ThemeMode, "Light", StringComparison.OrdinalIgnoreCase);
 
-            StatusTitleText.Text = active ? "▶ ФИЛЬТРЫ АКТИВНЫ" : "⏸ ФИЛЬТРЫ НА ПАУЗЕ";
+            StatusTitleText.Text = LocalizationService.T(active ? "StatusActive" : "StatusPaused");
             StatusTitleText.Foreground = new SolidColorBrush(active
                 ? (isLight ? Color.FromRgb(29, 78, 216) : Color.FromRgb(96, 165, 250))
                 : (isLight ? Color.FromRgb(161, 98, 7) : Color.FromRgb(250, 204, 21)));
 
             if (active)
             {
-                MasterToggleButton.Content = "⏸ Поставить на паузу";
+                MasterToggleButton.Content = LocalizationService.T("BtnPause");
                 MasterToggleButton.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
                 MasterToggleButton.Foreground = Brushes.White;
                 MasterToggleButton.BorderBrush = new SolidColorBrush(Color.FromRgb(147, 197, 253));
             }
             else
             {
-                MasterToggleButton.Content = "▶ Включить фильтры";
+                MasterToggleButton.Content = LocalizationService.T("BtnResume");
                 MasterToggleButton.Background = new SolidColorBrush(Color.FromRgb(250, 204, 21));
                 MasterToggleButton.Foreground = new SolidColorBrush(Color.FromRgb(17, 24, 39));
                 MasterToggleButton.BorderBrush = new SolidColorBrush(Color.FromRgb(254, 240, 138));
             }
 
             _trayService.UpdateState(active);
+        }
+
+        private void LanguageButton_Click(object sender, RoutedEventArgs e)
+        {
+            _settings.Language = LocalizationService.IsRussian ? "en" : "ru";
+            LocalizationService.CurrentLanguage = _settings.Language;
+            ApplyLocalization();
+            ApplyTheme(_settings.ThemeMode);
+            UpdateMasterStatusUi();
+            UpdateValueLabels();
+            UpdateStatsText();
+            _settingsService.Save(_settings);
+        }
+
+        private void ApplyLocalization()
+        {
+            Title = LocalizationService.T("AppTitle");
+            LanguageButton.Content = "🌐 English / Русский";
+
+            CalCardTitleText.Text = LocalizationService.T("CalCardTitle");
+            CalCardDescText.Text = LocalizationService.T("CalCardDesc");
+            CalibrateButton.Content = LocalizationService.T("BtnCalibrate");
+
+            MouseSmoothingCheck.Content = LocalizationService.T("ChkMouseSmooth");
+            SmoothStrengthLabel.Text = LocalizationService.T("LblSmoothStrength");
+            DeadzoneLabel.Text = LocalizationService.T("LblDeadzone");
+            JerkFilterCheck.Content = LocalizationService.T("ChkJerkFilter");
+            JerkSpeedLabel.Text = LocalizationService.T("LblJerkSpeed");
+
+            UiAssistCheck.Content = LocalizationService.T("ChkUiAssist");
+            ButtonSpeedLabel.Text = LocalizationService.T("LblButtonSpeed");
+
+            ClickFilterCheck.Content = LocalizationService.T("ChkClickFilter");
+            ClickRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
+            BlockClickDuringSpikeCheck.Content = LocalizationService.T("ChkClickOnSpike");
+            ClickFreezeCheck.Content = LocalizationService.T("ChkClickFreeze");
+            ClickHoldLabel.Text = LocalizationService.T("LblClickHold");
+
+            KeyFilterCheck.Content = LocalizationService.T("ChkKeyFilter");
+            KeyRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
+            StartupCheck.Content = LocalizationService.T("ChkStartup");
+
+            ResetButton.Content = LocalizationService.T("BtnReset");
+            HideToTrayButton.Content = LocalizationService.T("BtnHideTray");
+            ExitButton.Content = LocalizationService.T("BtnExit");
+
+            _trayService.RefreshLocalization();
         }
 
         private void ThemeButton_Click(object sender, RoutedEventArgs e)
@@ -263,7 +313,7 @@ namespace TremorGuard
                     res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(55, 65, 81));
                     res["BtnSecondaryBg"] = new SolidColorBrush(Color.FromRgb(226, 232, 240));
                     res["BtnExitBg"] = new SolidColorBrush(Color.FromRgb(229, 231, 235));
-                    ThemeButton.Content = "Тема: Светлая";
+                    ThemeButton.Content = LocalizationService.T("ThemeLight");
                     break;
 
                 case "HighContrast":
@@ -274,7 +324,7 @@ namespace TremorGuard
                     res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(250, 204, 21));
                     res["BtnSecondaryBg"] = new SolidColorBrush(Color.FromRgb(24, 24, 27));
                     res["BtnExitBg"] = new SolidColorBrush(Color.FromRgb(30, 30, 30));
-                    ThemeButton.Content = "Тема: Контраст";
+                    ThemeButton.Content = LocalizationService.T("ThemeContrast");
                     break;
 
                 default:
@@ -285,7 +335,7 @@ namespace TremorGuard
                     res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(203, 213, 225));
                     res["BtnSecondaryBg"] = new SolidColorBrush(Color.FromRgb(51, 65, 85));
                     res["BtnExitBg"] = new SolidColorBrush(Color.FromRgb(55, 65, 81));
-                    ThemeButton.Content = "Тема: Тёмная";
+                    ThemeButton.Content = LocalizationService.T("ThemeDark");
                     break;
             }
         }
@@ -294,17 +344,19 @@ namespace TremorGuard
         {
             SmoothingValueText.Text = $"{(int)Math.Round(SmoothingSlider.Value * 100)}%";
             DeadzoneValueText.Text = $"{(int)Math.Round(DeadzoneSlider.Value)} px";
-            MaxSpeedValueText.Text = $"{(int)Math.Round(MaxSpeedSlider.Value)} px/с";
+            MaxSpeedValueText.Text = LocalizationService.F("UnitPxPerSec", (int)Math.Round(MaxSpeedSlider.Value));
             SlowdownValueText.Text = $"{(int)Math.Round(SlowdownSlider.Value * 100)}%";
-            ClickDebounceValueText.Text = $"{(int)Math.Round(ClickDebounceSlider.Value)} мс";
-            ClickFreezeValueText.Text = $"{(int)Math.Round(ClickFreezeSlider.Value)} мс";
-            KeyDebounceValueText.Text = $"{(int)Math.Round(KeyDebounceSlider.Value)} мс";
+            ClickDebounceValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(ClickDebounceSlider.Value));
+            ClickFreezeValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(ClickFreezeSlider.Value));
+            KeyDebounceValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(KeyDebounceSlider.Value));
         }
 
         private void UpdateStatsText()
         {
-            StatsText.Text =
-                $"Отфильтровано: {_debouncer.SuppressedClicksCount} кликов, {_debouncer.SuppressedKeysCount} нажатий клавиш · Пауза: Ctrl+Alt+P";
+            StatsText.Text = LocalizationService.F(
+                "StatsFormat",
+                _debouncer.SuppressedClicksCount,
+                _debouncer.SuppressedKeysCount);
         }
 
         private void MasterToggleButton_Click(object sender, RoutedEventArgs e) => ToggleMasterState();
@@ -340,7 +392,14 @@ namespace TremorGuard
         private void ResetButton_Click(object sender, RoutedEventArgs e)
         {
             bool startup = _settings.StartWithWindows;
-            _settings = new AppSettings { StartWithWindows = startup };
+            string theme = _settings.ThemeMode;
+            string lang = _settings.Language;
+            _settings = new AppSettings
+            {
+                StartWithWindows = startup,
+                ThemeMode = theme,
+                Language = lang
+            };
             _mouseSmoother.Reset();
             _debouncer.Reset();
             LoadSettingsToUi();

@@ -31,6 +31,17 @@ namespace TremorGuard
 
             _timer.Interval = TimeSpan.FromMilliseconds(50);
             _timer.Tick += Timer_Tick;
+            ApplyLocalization();
+        }
+
+        private void ApplyLocalization()
+        {
+            Title = LocalizationService.T("CalTitle");
+            TitleText.Text = LocalizationService.T("CalHeader");
+            InstructionText.Text = LocalizationService.T("CalIntro");
+            CancelButton.Content = LocalizationService.T("CalBtnCancel");
+            RetryButton.Content = LocalizationService.T("CalBtnRetry");
+            PrimaryButton.Content = LocalizationService.T("CalBtnStart");
         }
 
         private void PrimaryButton_Click(object sender, RoutedEventArgs e)
@@ -63,7 +74,7 @@ namespace TremorGuard
             ProgressBar.Visibility = Visibility.Visible;
             ProgressBar.Value = 0;
 
-            InstructionText.Text = "Приготовьтесь: положите руку на мышку и не нажимайте кнопки...";
+            InstructionText.Text = LocalizationService.T("CalPrepare");
             LiveStatsText.Text = "";
             _timer.Start();
         }
@@ -75,15 +86,13 @@ namespace TremorGuard
             if (_stage == Stage.Preparing)
             {
                 double left = Math.Max(0, PrepareSeconds - elapsed);
-                TimerText.Text = $"Старт через {left:F1} сек";
+                TimerText.Text = LocalizationService.F("CalStartIn", left);
                 if (elapsed >= PrepareSeconds)
                 {
                     _stage = Stage.Recording;
                     _stopwatch.Restart();
                     _calibration.StartRecording();
-                    InstructionText.Text =
-                        "Держите мышку на одном месте.\n" +
-                        "Если рука дёргается или пальцы случайно нажимают кнопки — это нормально, программа всё записывает.";
+                    InstructionText.Text = LocalizationService.T("CalRecording");
                 }
                 return;
             }
@@ -91,10 +100,12 @@ namespace TremorGuard
             if (_stage == Stage.Recording)
             {
                 double left = Math.Max(0, RecordSeconds - elapsed);
-                TimerText.Text = $"{left:F1} сек";
+                TimerText.Text = LocalizationService.F("CalSecLeft", left);
                 ProgressBar.Value = Math.Min(RecordSeconds, elapsed);
-                LiveStatsText.Text =
-                    $"Макс. отклонение: {_calibration.CurrentMaxDeviationPx:F0} px · Случайных кликов: {_calibration.ClickCount}";
+                LiveStatsText.Text = LocalizationService.F(
+                    "CalLiveStats",
+                    _calibration.CurrentMaxDeviationPx,
+                    _calibration.ClickCount);
 
                 if (elapsed >= RecordSeconds)
                 {
@@ -114,11 +125,11 @@ namespace TremorGuard
 
             TimerText.Visibility = Visibility.Collapsed;
             ProgressBar.Visibility = Visibility.Collapsed;
-            InstructionText.Text = "Тест завершён! Рекомендуемые настройки:";
+            InstructionText.Text = LocalizationService.T("CalFinished");
             LiveStatsText.Text = summary;
 
             RetryButton.Visibility = Visibility.Visible;
-            PrimaryButton.Content = "✓ Применить настройки";
+            PrimaryButton.Content = LocalizationService.T("CalBtnApply");
             PrimaryButton.Visibility = Visibility.Visible;
         }
 

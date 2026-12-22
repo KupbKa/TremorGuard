@@ -16,8 +16,10 @@ namespace TremorGuard
             _instanceMutex = new Mutex(true, "TremorGuard_SingleInstance_Mutex", out bool createdNew);
             if (!createdNew)
             {
+                var settings = new Services.SettingsService().Load();
+                Services.LocalizationService.CurrentLanguage = settings.Language;
                 MessageBox.Show(
-                    "TremorGuard уже запущен. Иконка находится в системном трее (возле часов).",
+                    Services.LocalizationService.T("AlreadyRunning"),
                     "TremorGuard",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);

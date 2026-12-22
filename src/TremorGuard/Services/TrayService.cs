@@ -8,9 +8,12 @@ namespace TremorGuard.Services
     public sealed class TrayService : IDisposable
     {
         private readonly NotifyIcon _notifyIcon;
+        private readonly ToolStripMenuItem _openItem;
         private readonly ToolStripMenuItem _toggleItem;
+        private readonly ToolStripMenuItem _exitItem;
         private Icon _activeIcon;
         private Icon _pausedIcon;
+        private bool _lastActive = true;
 
         public event Action OpenRequested;
         public event Action ToggleRequested;
@@ -22,24 +25,24 @@ namespace TremorGuard.Services
             _pausedIcon = CreateStatusIcon(Color.FromArgb(140, 148, 158));
 
             var menu = new ContextMenuStrip();
-            var openItem = new ToolStripMenuItem("Открыть настройки");
-            openItem.Click += (_, _) => OpenRequested?.Invoke();
+            _openItem = new ToolStripMenuItem(LocalizationService.T("TrayOpen"));
+            _openItem.Click += (_, _) => OpenRequested?.Invoke();
 
-            _toggleItem = new ToolStripMenuItem("Пауза фильтров (Ctrl+Alt+P)");
+            _toggleItem = new ToolStripMenuItem(LocalizationService.T("TrayPause"));
             _toggleItem.Click += (_, _) => ToggleRequested?.Invoke();
 
-            var exitItem = new ToolStripMenuItem("Выход");
-            exitItem.Click += (_, _) => ExitRequested?.Invoke();
+            _exitItem = new ToolStripMenuItem(LocalizationService.T("TrayExit"));
+            _exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
-            menu.Items.Add(openItem);
+            menu.Items.Add(_openItem);
             menu.Items.Add(_toggleItem);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(exitItem);
+            menu.Items.Add(_exitItem);
 
             _notifyIcon = new NotifyIcon
             {
                 Icon = _activeIcon,
-                Text = "TremorGuard — фильтры активны",
+                Text = LocalizationService.T("TrayTooltipActive"),
                 ContextMenuStrip = menu,
                 Visible = true
             };
@@ -48,14 +51,15 @@ namespace TremorGuard.Services
 
         public void UpdateState(bool isActive)
         {
+            _lastActive = isActive;
             _notifyIcon.Icon = isActive ? _activeIcon : _pausedIcon;
-            _notifyIcon.Text = isActive
-                ? "TremorGuard — фильтры активны"
-                : "TremorGuard — на паузе";
-            _toggleItem.Text = isActive
-                ? "Пауза фильтров (Ctrl+Alt+P)"
-                : "Включить фильтры (Ctrl+Alt+P)";
+            _notifyIcon.Text = LocalizationService.T(isActive ? "TrayTooltipActive" : "TrayTooltipPaused");
+            _openItem.Text = LocalizationService.T("TrayOpen");
+            _toggleItem.Text = LocalizationService.T(isActive ? "TrayPause" : "TrayResume");
+            _exitItem.Text = LocalizationService.T("TrayExit");
         }
+
+        public void RefreshLocalization() => UpdateState(_lastActive);
 
         private static Icon CreateStatusIcon(Color fillColor)
         {

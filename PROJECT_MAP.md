@@ -12,7 +12,7 @@
 - `src/TremorGuard/Hooks/` — `NativeMethods`, `MouseHook`, `KeyboardHook`, `HotkeyManager`
 - `src/TremorGuard/Filters/` — `OneEuroFilter`, `MouseSmoother`, `InputDebouncer`, `UiTargetAssist`
 - `src/TremorGuard/Models/AppSettings.cs` — модель настроек
-- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`
+- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`, `LocalizationService`
 
 ## Ключевые элементы и связи
 - `MouseHook` (`WH_MOUSE_LL`) -> `UiTargetAssist` + `MouseSmoother` (накопление дельты + One Euro Filter + ограничитель рывков) + `InputDebouncer` (debounce + защита от клика при рывке)
@@ -25,8 +25,8 @@
 - Модульность: файлы до 300–400 строк, обязательный `dotnet build`
 
 ## Текущий статус
-- Добавлена автонастройка под руку (`HandCalibrationService` + `CalibrationWindow`: 8-секундный тест тремора и случайных кликов с автоподбором всех шкал)
-- Собрано без ошибок (`TremorGuard.exe`, 60 КБ), готово к тестированию
+- Добавлена полная локализация EN/RU (`LocalizationService`, кнопка `🌐 English / Русский` вверху, по умолчанию английский)
+- Собрано без ошибок (`TremorGuard.exe`, ~71 КБ), готово к тестированию
 
 ## Тупики и запрещённые подходы
 - Не вызывать UI Automation синхронно внутри `WH_MOUSE_LL` (риск таймаута хука Windows)

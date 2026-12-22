@@ -279,14 +279,7 @@ namespace TremorGuard
 
             if (_settings.StatusNotificationsEnabled)
             {
-                if (_settings.MasterEnabled)
-                {
-                    System.Media.SystemSounds.Asterisk.Play();
-                }
-                else
-                {
-                    System.Media.SystemSounds.Exclamation.Play();
-                }
+                System.Media.SystemSounds.Beep.Play();
                 StatusToastWindow.ShowStatus(_settings.MasterEnabled, _settings.ThemeMode);
             }
         }

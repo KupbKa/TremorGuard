@@ -38,5 +38,35 @@ namespace TremorGuard.Models
         [DataMember] public string ThemeMode { get; set; } = "Dark";
         [DataMember] public string Language { get; set; } = "en";
         [DataMember] public double UiScale { get; set; } = 0;
+
+        [OnDeserializing]
+        private void OnDeserializing(StreamingContext context)
+        {
+            // DataContractJsonSerializer не вызывает конструктор при десериализации старых конфигов
+            MasterEnabled = true;
+            MouseSmoothingEnabled = true;
+            SmoothingStrength = 0.50;
+            DeadzoneRadius = 3;
+            JerkFilterEnabled = true;
+            MaxSpeedPxPerSec = 2600;
+            UiAssistEnabled = true;
+            TargetSlowdownFactor = 0.65;
+            ClickFreezeEnabled = true;
+            ClickFreezeMs = 200;
+            ClickFilterEnabled = true;
+            ClickDebounceMs = 150;
+            BlockClickDuringSpike = true;
+            ScrollFilterEnabled = true;
+            ClickLockEnabled = false;
+            ClickLockHoldMs = 600;
+            DwellClickEnabled = false;
+            DwellClickMs = 1000;
+            KeyFilterEnabled = true;
+            KeyDebounceMs = 100;
+            StatusNotificationsEnabled = true;
+            ThemeMode = "Dark";
+            Language = "en";
+            UiScale = 0;
+        }
     }
 }

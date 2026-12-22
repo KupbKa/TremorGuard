@@ -300,9 +300,9 @@
                                 <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="SmoothStrengthLabel" Text="Smoothing strength:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SmoothingSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SmoothingSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                             <Slider x:Name="SmoothingSlider" Grid.Column="2" Minimum="0.1" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SmoothingSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SmoothingSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                             <TextBlock x:Name="SmoothingValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
 
@@ -315,9 +315,9 @@
                                 <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="DeadzoneLabel" Text="Hold-still deadzone:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference DeadzoneSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference DeadzoneSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                             <Slider x:Name="DeadzoneSlider" Grid.Column="2" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference DeadzoneSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference DeadzoneSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                             <TextBlock x:Name="DeadzoneValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
@@ -341,9 +341,9 @@
                                 <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ClickRepeatLabel" Text="Block repeat within:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickDebounceSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickDebounceSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                             <Slider x:Name="ClickDebounceSlider" Grid.Column="2" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickDebounceSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickDebounceSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                             <TextBlock x:Name="ClickDebounceValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
@@ -380,9 +380,9 @@
                                     <ColumnDefinition Width="95"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="JerkSpeedLabel" Text="Jerk speed threshold:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference MaxSpeedSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference MaxSpeedSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                                 <Slider x:Name="MaxSpeedSlider" Grid.Column="2" Minimum="1000" Maximum="6000" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference MaxSpeedSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference MaxSpeedSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                                 <TextBlock x:Name="MaxSpeedValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
@@ -402,9 +402,9 @@
                                     <ColumnDefinition Width="95"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="ButtonSpeedLabel" Text="Speed on buttons:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SlowdownSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SlowdownSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                                 <Slider x:Name="SlowdownSlider" Grid.Column="2" Minimum="0.2" Maximum="0.9" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SlowdownSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SlowdownSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                                 <TextBlock x:Name="SlowdownValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>
@@ -440,9 +440,9 @@
                                     <ColumnDefinition Width="95"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="ClickHoldLabel" Text="Hold click position:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                                 <Slider x:Name="ClickFreezeSlider" Grid.Column="2" Minimum="50" Maximum="400" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                                 <TextBlock x:Name="ClickFreezeValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
@@ -462,9 +462,9 @@
                                     <ColumnDefinition Width="95"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="ClickLockHoldLabel" Text="Hold button for:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickLockHoldSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickLockHoldSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                                 <Slider x:Name="ClickLockHoldSlider" Grid.Column="2" Minimum="400" Maximum="1200" TickFrequency="100" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickLockHoldSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickLockHoldSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                                 <TextBlock x:Name="ClickLockHoldValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
 
@@ -484,9 +484,9 @@
                                     <ColumnDefinition Width="95"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="DwellDelayLabel" Text="Hover delay:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference DwellClickSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference DwellClickSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                                 <Slider x:Name="DwellClickSlider" Grid.Column="2" Minimum="500" Maximum="2500" TickFrequency="100" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference DwellClickSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference DwellClickSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                                 <TextBlock x:Name="DwellClickValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>
@@ -510,9 +510,9 @@
                                     <ColumnDefinition Width="95"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="KeyRepeatLabel" Text="Block repeat within:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="0,0,16,0"/>
                                 <Slider x:Name="KeyDebounceSlider" Grid.Column="2" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="16,0,0,0"/>
                                 <TextBlock x:Name="KeyDebounceValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </StackPanel>

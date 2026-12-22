@@ -66,7 +66,12 @@ namespace TremorGuard
             _mouseHook.OnMouseButton = (button, isDown) =>
             {
                 if (!_settings.MasterEnabled) return false;
-                return _debouncer.ShouldSuppressMouseButton(button, isDown, _mouseSmoother.MsSinceLastSpike);
+                bool suppress = _debouncer.ShouldSuppressMouseButton(button, isDown, _mouseSmoother.MsSinceLastSpike);
+                if (!suppress)
+                {
+                    _mouseSmoother.NotifyClick(isDown);
+                }
+                return suppress;
             };
 
             _keyboardHook.OnKeyEvent = (vk, isDown) =>
@@ -102,6 +107,8 @@ namespace TremorGuard
             ClickFilterCheck.IsChecked = _settings.ClickFilterEnabled;
             ClickDebounceSlider.Value = _settings.ClickDebounceMs;
             BlockClickDuringSpikeCheck.IsChecked = _settings.BlockClickDuringSpike;
+            ClickFreezeCheck.IsChecked = _settings.ClickFreezeEnabled;
+            ClickFreezeSlider.Value = _settings.ClickFreezeMs;
 
             KeyFilterCheck.IsChecked = _settings.KeyFilterEnabled;
             KeyDebounceSlider.Value = _settings.KeyDebounceMs;
@@ -121,6 +128,8 @@ namespace TremorGuard
             _mouseSmoother.JerkFilterEnabled = _settings.JerkFilterEnabled;
             _mouseSmoother.MaxSpeedPxPerSec = _settings.MaxSpeedPxPerSec;
             _mouseSmoother.TargetSlowdownFactor = _settings.TargetSlowdownFactor;
+            _mouseSmoother.ClickFreezeEnabled = _settings.ClickFreezeEnabled;
+            _mouseSmoother.ClickFreezeMs = _settings.ClickFreezeMs;
 
             _uiAssist.Enabled = _settings.MasterEnabled && _settings.UiAssistEnabled;
 
@@ -147,6 +156,8 @@ namespace TremorGuard
             _settings.ClickFilterEnabled = ClickFilterCheck.IsChecked == true;
             _settings.ClickDebounceMs = (int)Math.Round(ClickDebounceSlider.Value);
             _settings.BlockClickDuringSpike = BlockClickDuringSpikeCheck.IsChecked == true;
+            _settings.ClickFreezeEnabled = ClickFreezeCheck.IsChecked == true;
+            _settings.ClickFreezeMs = (int)Math.Round(ClickFreezeSlider.Value);
 
             _settings.KeyFilterEnabled = KeyFilterCheck.IsChecked == true;
             _settings.KeyDebounceMs = (int)Math.Round(KeyDebounceSlider.Value);
@@ -199,6 +210,7 @@ namespace TremorGuard
             MaxSpeedValueText.Text = $"{(int)Math.Round(MaxSpeedSlider.Value)} px/с";
             SlowdownValueText.Text = $"{(int)Math.Round(SlowdownSlider.Value * 100)}%";
             ClickDebounceValueText.Text = $"{(int)Math.Round(ClickDebounceSlider.Value)} мс";
+            ClickFreezeValueText.Text = $"{(int)Math.Round(ClickFreezeSlider.Value)} мс";
             KeyDebounceValueText.Text = $"{(int)Math.Round(KeyDebounceSlider.Value)} мс";
         }
 

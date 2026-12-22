@@ -156,6 +156,24 @@
                                   Margin="0,10,0,0"
                                   Checked="SettingChanged"
                                   Unchecked="SettingChanged"/>
+
+                        <CheckBox x:Name="ClickFreezeCheck"
+                                  Content="Фиксировать курсор на месте в момент клика (анти-срыв)"
+                                  FontWeight="SemiBold"
+                                  Margin="0,10,0,0"
+                                  Checked="SettingChanged"
+                                  Unchecked="SettingChanged"/>
+
+                        <Grid Margin="28,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="75"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Удерживать точку клика:" FontSize="15" VerticalAlignment="Center" Foreground="#E2E8F0"/>
+                            <Slider x:Name="ClickFreezeSlider" Grid.Column="1" Minimum="50" Maximum="400" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <TextBlock x:Name="ClickFreezeValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

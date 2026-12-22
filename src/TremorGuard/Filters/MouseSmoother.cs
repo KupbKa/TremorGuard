@@ -12,6 +12,10 @@ namespace TremorGuard.Filters
 
         private long _lastTimestamp;
         private long _lastSpikeTimestamp;
+        private long _clickFreezeUntilTimestamp;
+        private double _freezeX;
+        private double _freezeY;
+        private bool _isClickFrozen;
         private double _virtualX;
         private double _virtualY;
         private int _lastOutputX;
@@ -19,11 +23,14 @@ namespace TremorGuard.Filters
         private bool _hasPosition;
 
         public bool Enabled { get; set; } = true;
-        public int DeadzoneRadius { get; set; } = 2;
-        public double SmoothingStrength { get; set; } = 0.45;
+        public int DeadzoneRadius { get; set; } = 3;
+        public double SmoothingStrength { get; set; } = 0.50;
         public bool JerkFilterEnabled { get; set; } = true;
-        public int MaxSpeedPxPerSec { get; set; } = 2800;
+        public int MaxSpeedPxPerSec { get; set; } = 2600;
         public double TargetSlowdownFactor { get; set; } = 0.65;
+        public bool ClickFreezeEnabled { get; set; } = true;
+        public int ClickFreezeMs { get; set; } = 200;
+        public int DragBreakoutRadius { get; set; } = 24;
 
         public double MsSinceLastSpike
         {
@@ -45,6 +52,36 @@ namespace TremorGuard.Filters
                 _filterY.Reset();
                 _hasPosition = false;
                 _lastTimestamp = 0;
+                _isClickFrozen = false;
+            }
+        }
+
+        public void NotifyClick(bool isDown)
+        {
+            if (!ClickFreezeEnabled || ClickFreezeMs <= 0) return;
+
+            lock (_lock)
+            {
+                if (isDown)
+                {
+                    if (!_hasPosition) return;
+                    _freezeX = _lastOutputX;
+                    _freezeY = _lastOutputY;
+                    _isClickFrozen = true;
+                    _clickFreezeUntilTimestamp = Stopwatch.GetTimestamp()
+                        + (long)(ClickFreezeMs * Stopwatch.Frequency / 1000.0);
+                }
+                else if (_isClickFrozen)
+                {
+                    // После отпускания кнопки снимаем заморозку и привязываем виртуальную точку к месту клика
+                    _isClickFrozen = false;
+                    _virtualX = _lastOutputX;
+                    _virtualY = _lastOutputY;
+                    _filterX.Reset();
+                    _filterY.Reset();
+                    _filterX.Filter(_virtualX, 0.016);
+                    _filterY.Filter(_virtualY, 0.016);
+                }
             }
         }
 
@@ -96,6 +133,26 @@ namespace TremorGuard.Filters
                 // Реальное физическое смещение руки за этот тик (Windows считает raw от _lastOutput)
                 double dx = rawX - _lastOutputX;
                 double dy = rawY - _lastOutputY;
+
+                // Фиксация курсора в момент клика, чтобы кнопка не "уехала" из-под пальца
+                if (ClickFreezeEnabled && _isClickFrozen)
+                {
+                    if (now <= _clickFreezeUntilTimestamp)
+                    {
+                        double dragDistSq = dx * dx + dy * dy;
+                        if (dragDistSq < DragBreakoutRadius * DragBreakoutRadius)
+                        {
+                            int fx = (int)Math.Round(_freezeX);
+                            int fy = (int)Math.Round(_freezeY);
+                            _lastOutputX = fx;
+                            _lastOutputY = fy;
+                            return (fx, fy, fx != rawX || fy != rawY);
+                        }
+                    }
+
+                    _isClickFrozen = false;
+                }
+
                 double dist = Math.Sqrt(dx * dx + dy * dy);
                 double safeDt = Math.Max(dt, 0.002);
 

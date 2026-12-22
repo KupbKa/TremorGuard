@@ -31,13 +31,13 @@ namespace TremorGuard
 
             _timer.Interval = TimeSpan.FromMilliseconds(50);
             _timer.Tick += Timer_Tick;
-            SourceInitialized += (_, _) => WindowThemeHelper.ApplyTitleBarTheme(this, _baseline.ThemeMode);
             ApplyLocalization();
         }
 
         private void ApplyLocalization()
         {
             Title = LocalizationService.T("CalTitle");
+            WindowTitleText.Text = Title;
             TitleText.Text = LocalizationService.T("CalHeader");
             InstructionText.Text = LocalizationService.T("CalIntro");
             CancelButton.Content = LocalizationService.T("CalBtnCancel");

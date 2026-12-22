@@ -12,7 +12,8 @@
 - `src/TremorGuard/Hooks/` — `NativeMethods`, `MouseHook`, `KeyboardHook`, `HotkeyManager`
 - `src/TremorGuard/Filters/` — `OneEuroFilter`, `MouseSmoother`, `InputDebouncer`, `UiTargetAssist`
 - `src/TremorGuard/Models/AppSettings.cs` — модель настроек
-- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`, `LocalizationService`, `WindowThemeHelper`
+- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `WindowThemeHelper`
+- `src/TremorGuard/Assets/app.ico` — минимальная 3-размерная иконка приложения (7.8 КБ)
 
 ## Ключевые элементы и связи
 - `MouseHook` (`WH_MOUSE_LL`) -> `UiTargetAssist` + `MouseSmoother` (накопление дельты + One Euro Filter + ограничитель рывков) + `InputDebouncer` (debounce + защита от клика при рывке)
@@ -25,8 +26,11 @@
 - Модульность: файлы до 300–400 строк, обязательный `dotnet build`
 
 ## Текущий статус
-- Добавлена адаптация системной шапки окна Windows под текущую тему (`WindowThemeHelper`)
-- Собрано без ошибок (`TremorGuard.exe`, готово к тестированию)
+- Переведена шапка `MainWindow` и `CalibrationWindow` на `WindowChrome` с кнопками Свернуть/Развернуть/Закрыть в цветах темы
+- Добавлена локализация на 8 языков (`en`, `ru`, `es`, `zh-CN`, `de`, `fr`, `pt-BR`, `ja`) через меню выбора
+- Сгенерирована и подключена минимальная иконка `Assets/app.ico`
+- Собрано без ошибок (`TremorGuard.exe`, 0 предупреждений)
 
 ## Тупики и запрещённые подходы
 - Не вызывать UI Automation синхронно внутри `WH_MOUSE_LL` (риск таймаута хука Windows)
+- Не полагаться на `DwmSetWindowAttribute` (`DWMWA_USE_IMMERSIVE_DARK_MODE` / `DWMWA_CAPTION_COLOR`) в Windows 10: фон шапки остаётся белым, а системные кнопки становятся невидимыми (белыми на белом) — использовать `WindowChrome`

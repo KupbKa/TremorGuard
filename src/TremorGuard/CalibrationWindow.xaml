@@ -10,7 +10,50 @@
         Foreground="{DynamicResource TextPrimary}"
         FontFamily="Segoe UI">
 
-    <Grid Margin="24">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42"
+                      ResizeBorderThickness="0"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource BgWindow}"
+            BorderBrush="{DynamicResource BorderCard}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="{DynamicResource BgCard}"
+                    BorderBrush="{DynamicResource BorderCard}"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="WindowTitleText"
+                               Grid.Column="0"
+                               Text="Автонастройка под руку"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}"
+                               VerticalAlignment="Center"
+                               Margin="14,0,0,0"/>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource WindowCloseButtonStyle}"
+                            Content="✕"
+                            Click="CancelButton_Click"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -101,4 +144,6 @@
                     Content="▶ Начать тест (8 сек)"/>
         </Grid>
     </Grid>
+    </Grid>
+    </Border>
 </Window>

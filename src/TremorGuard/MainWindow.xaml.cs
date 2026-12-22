@@ -47,12 +47,10 @@ namespace TremorGuard
             }
             else
             {
-                SourceInitialized += (_, _) =>
-                {
-                    _hotkeyManager.Register(this);
-                    WindowThemeHelper.ApplyTitleBarTheme(this, _settings.ThemeMode);
-                };
+                SourceInitialized += (_, _) => _hotkeyManager.Register(this);
             }
+
+            StateChanged += (_, _) => UpdateWindowStateChrome();
 
             _statsTimer.Interval = TimeSpan.FromMilliseconds(500);
             _statsTimer.Tick += (_, _) => UpdateStatsText();
@@ -245,8 +243,33 @@ namespace TremorGuard
 
         private void LanguageButton_Click(object sender, RoutedEventArgs e)
         {
-            _settings.Language = LocalizationService.IsRussian ? "en" : "ru";
-            LocalizationService.CurrentLanguage = _settings.Language;
+            var menu = new System.Windows.Controls.ContextMenu
+            {
+                PlacementTarget = LanguageButton,
+                Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                FontSize = 15
+            };
+
+            foreach (var (code, name) in LocalizationService.SupportedLanguages)
+            {
+                bool isCurrent = string.Equals(code, LocalizationService.CurrentLanguage, StringComparison.OrdinalIgnoreCase);
+                var item = new System.Windows.Controls.MenuItem
+                {
+                    Header = isCurrent ? $"✓ {name}" : $"   {name}",
+                    Padding = new Thickness(10, 6, 14, 6),
+                    Tag = code
+                };
+                item.Click += (_, _) => SelectLanguage(code);
+                menu.Items.Add(item);
+            }
+
+            menu.IsOpen = true;
+        }
+
+        private void SelectLanguage(string languageCode)
+        {
+            _settings.Language = languageCode;
+            LocalizationService.CurrentLanguage = languageCode;
             ApplyLocalization();
             ApplyTheme(_settings.ThemeMode);
             UpdateMasterStatusUi();
@@ -258,7 +281,8 @@ namespace TremorGuard
         private void ApplyLocalization()
         {
             Title = LocalizationService.T("AppTitle");
-            LanguageButton.Content = "🌐 English / Русский";
+            WindowTitleText.Text = Title;
+            LanguageButton.Content = $"🌐 {LocalizationService.GetLanguageDisplayName(LocalizationService.CurrentLanguage)}";
 
             CalCardTitleText.Text = LocalizationService.T("CalCardTitle");
             CalCardDescText.Text = LocalizationService.T("CalCardDesc");
@@ -342,8 +366,6 @@ namespace TremorGuard
                     ThemeButton.Content = LocalizationService.T("ThemeDark");
                     break;
             }
-
-            WindowThemeHelper.ApplyTitleBarTheme(this, mode);
         }
 
         private void UpdateValueLabels()
@@ -423,6 +445,21 @@ namespace TremorGuard
                 WindowState = WindowState.Normal;
             }
             Activate();
+        }
+
+        private void MinimizeButton_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState.Minimized;
+
+        private void MaximizeButton_Click(object sender, RoutedEventArgs e)
+            => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+        private void CloseWindowButton_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void UpdateWindowStateChrome()
+        {
+            bool isMax = WindowState == WindowState.Maximized;
+            WindowRootBorder.Padding = isMax ? new Thickness(7) : new Thickness(0);
+            MaximizeButton.Content = isMax ? "❐" : "□";
         }
 
         private void ExitButton_Click(object sender, RoutedEventArgs e) => ExitApplication();

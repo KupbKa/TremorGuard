@@ -11,7 +11,62 @@
         Foreground="{DynamicResource TextPrimary}"
         FontFamily="Segoe UI">
 
-    <Grid Margin="20">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="42"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="WindowRootBorder"
+            Background="{DynamicResource BgWindow}"
+            BorderBrush="{DynamicResource BorderCard}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="42"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Кастомная шапка окна, синхронизированная с темой -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource BgCard}"
+                    BorderBrush="{DynamicResource BorderCard}"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="WindowTitleText"
+                               Grid.Column="0"
+                               Text="TremorGuard"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimary}"
+                               VerticalAlignment="Center"
+                               Margin="14,0,0,0"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="MinimizeButton"
+                                Style="{StaticResource WindowCaptionButtonStyle}"
+                                Content="─"
+                                Click="MinimizeButton_Click"/>
+                        <Button x:Name="MaximizeButton"
+                                Style="{StaticResource WindowCaptionButtonStyle}"
+                                Content="□"
+                                Click="MaximizeButton_Click"/>
+                        <Button x:Name="CloseWindowButton"
+                                Style="{StaticResource WindowCloseButtonStyle}"
+                                Content="✕"
+                                Click="CloseWindowButton_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -310,4 +365,6 @@
                     Content="✕ Выход"/>
         </Grid>
     </Grid>
+    </Grid>
+    </Border>
 </Window>

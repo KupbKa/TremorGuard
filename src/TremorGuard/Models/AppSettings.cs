@@ -8,14 +8,18 @@ namespace TremorGuard.Models
         [DataMember] public bool MasterEnabled { get; set; } = true;
 
         [DataMember] public bool MouseSmoothingEnabled { get; set; } = true;
-        [DataMember] public double SmoothingStrength { get; set; } = 0.60;
-        [DataMember] public int DeadzoneRadius { get; set; } = 3;
+        [DataMember] public double SmoothingStrength { get; set; } = 0.45;
+        [DataMember] public int DeadzoneRadius { get; set; } = 2;
+
+        [DataMember] public bool JerkFilterEnabled { get; set; } = true;
+        [DataMember] public int MaxSpeedPxPerSec { get; set; } = 2800;
 
         [DataMember] public bool UiAssistEnabled { get; set; } = true;
-        [DataMember] public double TargetSlowdownFactor { get; set; } = 0.45;
+        [DataMember] public double TargetSlowdownFactor { get; set; } = 0.65;
 
         [DataMember] public bool ClickFilterEnabled { get; set; } = true;
-        [DataMember] public int ClickDebounceMs { get; set; } = 120;
+        [DataMember] public int ClickDebounceMs { get; set; } = 140;
+        [DataMember] public bool BlockClickDuringSpike { get; set; } = true;
 
         [DataMember] public bool KeyFilterEnabled { get; set; } = true;
         [DataMember] public int KeyDebounceMs { get; set; } = 100;

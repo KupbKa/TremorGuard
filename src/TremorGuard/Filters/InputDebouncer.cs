@@ -16,7 +16,9 @@ namespace TremorGuard.Filters
         private readonly Dictionary<uint, bool> _suppressedKeyDown = new Dictionary<uint, bool>();
 
         public bool ClickFilterEnabled { get; set; } = true;
-        public int ClickDebounceMs { get; set; } = 120;
+        public int ClickDebounceMs { get; set; } = 140;
+        public bool BlockClickDuringSpike { get; set; } = true;
+        public int SpikeClickGuardMs { get; set; } = 90;
 
         public bool KeyFilterEnabled { get; set; } = true;
         public int KeyDebounceMs { get; set; } = 100;
@@ -36,9 +38,9 @@ namespace TremorGuard.Filters
             }
         }
 
-        public bool ShouldSuppressMouseButton(MouseButtonType button, bool isDown)
+        public bool ShouldSuppressMouseButton(MouseButtonType button, bool isDown, double msSinceLastSpike = double.MaxValue)
         {
-            if (!ClickFilterEnabled || ClickDebounceMs <= 0)
+            if (!ClickFilterEnabled && !BlockClickDuringSpike)
             {
                 return false;
             }
@@ -49,7 +51,14 @@ namespace TremorGuard.Filters
 
                 if (isDown)
                 {
-                    if (_lastMouseUpTicks.TryGetValue(button, out long lastUp))
+                    if (BlockClickDuringSpike && msSinceLastSpike < SpikeClickGuardMs)
+                    {
+                        _suppressedMouseDown[button] = true;
+                        SuppressedClicksCount++;
+                        return true;
+                    }
+
+                    if (ClickFilterEnabled && ClickDebounceMs > 0 && _lastMouseUpTicks.TryGetValue(button, out long lastUp))
                     {
                         double elapsedMs = (double)(now - lastUp) * 1000.0 / Stopwatch.Frequency;
                         if (elapsedMs < ClickDebounceMs)

@@ -66,7 +66,7 @@ namespace TremorGuard
             _mouseHook.OnMouseButton = (button, isDown) =>
             {
                 if (!_settings.MasterEnabled) return false;
-                return _debouncer.ShouldSuppressMouseButton(button, isDown);
+                return _debouncer.ShouldSuppressMouseButton(button, isDown, _mouseSmoother.MsSinceLastSpike);
             };
 
             _keyboardHook.OnKeyEvent = (vk, isDown) =>
@@ -93,12 +93,15 @@ namespace TremorGuard
             MouseSmoothingCheck.IsChecked = _settings.MouseSmoothingEnabled;
             SmoothingSlider.Value = _settings.SmoothingStrength;
             DeadzoneSlider.Value = _settings.DeadzoneRadius;
+            JerkFilterCheck.IsChecked = _settings.JerkFilterEnabled;
+            MaxSpeedSlider.Value = _settings.MaxSpeedPxPerSec;
 
             UiAssistCheck.IsChecked = _settings.UiAssistEnabled;
             SlowdownSlider.Value = _settings.TargetSlowdownFactor;
 
             ClickFilterCheck.IsChecked = _settings.ClickFilterEnabled;
             ClickDebounceSlider.Value = _settings.ClickDebounceMs;
+            BlockClickDuringSpikeCheck.IsChecked = _settings.BlockClickDuringSpike;
 
             KeyFilterCheck.IsChecked = _settings.KeyFilterEnabled;
             KeyDebounceSlider.Value = _settings.KeyDebounceMs;
@@ -115,12 +118,15 @@ namespace TremorGuard
             _mouseSmoother.Enabled = _settings.MouseSmoothingEnabled;
             _mouseSmoother.ConfigureFromStrength(_settings.SmoothingStrength);
             _mouseSmoother.DeadzoneRadius = _settings.DeadzoneRadius;
+            _mouseSmoother.JerkFilterEnabled = _settings.JerkFilterEnabled;
+            _mouseSmoother.MaxSpeedPxPerSec = _settings.MaxSpeedPxPerSec;
             _mouseSmoother.TargetSlowdownFactor = _settings.TargetSlowdownFactor;
 
             _uiAssist.Enabled = _settings.MasterEnabled && _settings.UiAssistEnabled;
 
             _debouncer.ClickFilterEnabled = _settings.ClickFilterEnabled;
             _debouncer.ClickDebounceMs = _settings.ClickDebounceMs;
+            _debouncer.BlockClickDuringSpike = _settings.BlockClickDuringSpike;
             _debouncer.KeyFilterEnabled = _settings.KeyFilterEnabled;
             _debouncer.KeyDebounceMs = _settings.KeyDebounceMs;
         }
@@ -132,12 +138,15 @@ namespace TremorGuard
             _settings.MouseSmoothingEnabled = MouseSmoothingCheck.IsChecked == true;
             _settings.SmoothingStrength = Math.Round(SmoothingSlider.Value, 2);
             _settings.DeadzoneRadius = (int)Math.Round(DeadzoneSlider.Value);
+            _settings.JerkFilterEnabled = JerkFilterCheck.IsChecked == true;
+            _settings.MaxSpeedPxPerSec = (int)Math.Round(MaxSpeedSlider.Value);
 
             _settings.UiAssistEnabled = UiAssistCheck.IsChecked == true;
             _settings.TargetSlowdownFactor = Math.Round(SlowdownSlider.Value, 2);
 
             _settings.ClickFilterEnabled = ClickFilterCheck.IsChecked == true;
             _settings.ClickDebounceMs = (int)Math.Round(ClickDebounceSlider.Value);
+            _settings.BlockClickDuringSpike = BlockClickDuringSpikeCheck.IsChecked == true;
 
             _settings.KeyFilterEnabled = KeyFilterCheck.IsChecked == true;
             _settings.KeyDebounceMs = (int)Math.Round(KeyDebounceSlider.Value);
@@ -187,6 +196,7 @@ namespace TremorGuard
         {
             SmoothingValueText.Text = $"{(int)Math.Round(SmoothingSlider.Value * 100)}%";
             DeadzoneValueText.Text = $"{(int)Math.Round(DeadzoneSlider.Value)} px";
+            MaxSpeedValueText.Text = $"{(int)Math.Round(MaxSpeedSlider.Value)} px/с";
             SlowdownValueText.Text = $"{(int)Math.Round(SlowdownSlider.Value * 100)}%";
             ClickDebounceValueText.Text = $"{(int)Math.Round(ClickDebounceSlider.Value)} мс";
             KeyDebounceValueText.Text = $"{(int)Math.Round(KeyDebounceSlider.Value)} мс";

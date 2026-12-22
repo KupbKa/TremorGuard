@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Windows.Forms;
 
 namespace TremorGuard.Filters
 {
@@ -10,16 +11,31 @@ namespace TremorGuard.Filters
         private readonly object _lock = new object();
 
         private long _lastTimestamp;
-        private double _anchorX;
-        private double _anchorY;
-        private double _lastRawX;
-        private double _lastRawY;
+        private long _lastSpikeTimestamp;
+        private double _virtualX;
+        private double _virtualY;
+        private int _lastOutputX;
+        private int _lastOutputY;
         private bool _hasPosition;
 
         public bool Enabled { get; set; } = true;
-        public int DeadzoneRadius { get; set; } = 3;
-        public double SmoothingStrength { get; set; } = 0.6;
-        public double TargetSlowdownFactor { get; set; } = 0.45;
+        public int DeadzoneRadius { get; set; } = 2;
+        public double SmoothingStrength { get; set; } = 0.45;
+        public bool JerkFilterEnabled { get; set; } = true;
+        public int MaxSpeedPxPerSec { get; set; } = 2800;
+        public double TargetSlowdownFactor { get; set; } = 0.65;
+
+        public double MsSinceLastSpike
+        {
+            get
+            {
+                long spike = VolatileReadTimestamp(ref _lastSpikeTimestamp);
+                if (spike == 0) return double.MaxValue;
+                return (double)(Stopwatch.GetTimestamp() - spike) * 1000.0 / Stopwatch.Frequency;
+            }
+        }
+
+        private static long VolatileReadTimestamp(ref long field) => System.Threading.Interlocked.Read(ref field);
 
         public void Reset()
         {
@@ -37,9 +53,9 @@ namespace TremorGuard.Filters
             lock (_lock)
             {
                 SmoothingStrength = Math.Max(0.0, Math.Min(1.0, strength));
-                // Чем выше сила сглаживания, тем ниже MinCutoff и Beta
-                double minCutoff = 4.0 - SmoothingStrength * 3.4; // от 4.0 Гц (слабо) до 0.6 Гц (сильно)
-                double beta = 0.05 - SmoothingStrength * 0.044;     // от 0.05 до 0.006
+                // При высокой скорости OneEuroFilter быстро отзывается; MinCutoff задаёт сглаживание мелкой дрожи
+                double minCutoff = 5.5 - SmoothingStrength * 4.5; // от 5.5 Гц (слабо) до 1.0 Гц (сильно)
+                double beta = 0.08 - SmoothingStrength * 0.06;      // высокая отзывчивость на обычное движение
                 _filterX.MinCutoff = minCutoff;
                 _filterY.MinCutoff = minCutoff;
                 _filterX.Beta = beta;
@@ -49,7 +65,7 @@ namespace TremorGuard.Filters
 
         public (int x, int y, bool suppressOriginal) Process(int rawX, int rawY, bool overSmallTarget)
         {
-            if (!Enabled)
+            if (!Enabled && !JerkFilterEnabled && !overSmallTarget)
             {
                 return (rawX, rawY, false);
             }
@@ -62,53 +78,78 @@ namespace TremorGuard.Filters
                     : 0.016;
                 _lastTimestamp = now;
 
-                // Сброс при длительной паузе, чтобы не тянуть курсор из старой точки
-                if (!_hasPosition || dt > 0.35)
+                // Сброс после паузы (> 250 мс), чтобы не тянуть курсор из старой точки
+                if (!_hasPosition || dt > 0.25)
                 {
                     _filterX.Reset();
                     _filterY.Reset();
                     _filterX.Filter(rawX, 0.016);
                     _filterY.Filter(rawY, 0.016);
-                    _anchorX = rawX;
-                    _anchorY = rawY;
-                    _lastRawX = rawX;
-                    _lastRawY = rawY;
+                    _virtualX = rawX;
+                    _virtualY = rawY;
+                    _lastOutputX = rawX;
+                    _lastOutputY = rawY;
                     _hasPosition = true;
                     return (rawX, rawY, false);
                 }
 
-                // Замедление движения при наведении на мелкий элемент UI
-                double effectiveX = rawX;
-                double effectiveY = rawY;
+                // Реальное физическое смещение руки за этот тик (Windows считает raw от _lastOutput)
+                double dx = rawX - _lastOutputX;
+                double dy = rawY - _lastOutputY;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                double safeDt = Math.Max(dt, 0.002);
+
+                // Подавление резкого спастического рывка
+                if (JerkFilterEnabled && dist > 0)
+                {
+                    double speed = dist / safeDt;
+                    if (speed > MaxSpeedPxPerSec)
+                    {
+                        System.Threading.Interlocked.Exchange(ref _lastSpikeTimestamp, now);
+                        double maxDist = MaxSpeedPxPerSec * safeDt;
+                        double scale = maxDist / dist;
+                        dx *= scale;
+                        dy *= scale;
+                    }
+                }
+
+                // Замедление только над мелкими кликабельными элементами
                 if (overSmallTarget && TargetSlowdownFactor > 0.05 && TargetSlowdownFactor < 1.0)
                 {
-                    effectiveX = _lastRawX + (rawX - _lastRawX) * TargetSlowdownFactor;
-                    effectiveY = _lastRawY + (rawY - _lastRawY) * TargetSlowdownFactor;
+                    dx *= TargetSlowdownFactor;
+                    dy *= TargetSlowdownFactor;
                 }
 
-                _lastRawX = rawX;
-                _lastRawY = rawY;
+                _virtualX += dx;
+                _virtualY += dy;
 
-                double sx = _filterX.Filter(effectiveX, dt);
-                double sy = _filterY.Filter(effectiveY, dt);
+                // Удерживаем виртуальную позицию в границах экрана, чтобы не накапливался "долг" у краёв
+                var bounds = SystemInformation.VirtualScreen;
+                _virtualX = Math.Max(bounds.Left, Math.Min(bounds.Right - 1, _virtualX));
+                _virtualY = Math.Max(bounds.Top, Math.Min(bounds.Bottom - 1, _virtualY));
 
-                double dx = sx - _anchorX;
-                double dy = sy - _anchorY;
-                double distSq = dx * dx + dy * dy;
-
-                if (DeadzoneRadius > 0 && distSq < DeadzoneRadius * DeadzoneRadius)
-                {
-                    int holdX = (int)Math.Round(_anchorX);
-                    int holdY = (int)Math.Round(_anchorY);
-                    return (holdX, holdY, holdX != rawX || holdY != rawY);
-                }
-
-                _anchorX = sx;
-                _anchorY = sy;
+                double sx = Enabled ? _filterX.Filter(_virtualX, safeDt) : _virtualX;
+                double sy = Enabled ? _filterY.Filter(_virtualY, safeDt) : _virtualY;
 
                 int outX = (int)Math.Round(sx);
                 int outY = (int)Math.Round(sy);
-                return (outX, outY, outX != rawX || outY != rawY);
+
+                if (Enabled && DeadzoneRadius > 0)
+                {
+                    double outDx = sx - _lastOutputX;
+                    double outDy = sy - _lastOutputY;
+                    if (outDx * outDx + outDy * outDy < DeadzoneRadius * DeadzoneRadius)
+                    {
+                        outX = _lastOutputX;
+                        outY = _lastOutputY;
+                    }
+                }
+
+                _lastOutputX = outX;
+                _lastOutputY = outY;
+
+                bool suppress = outX != rawX || outY != rawY;
+                return (outX, outY, suppress);
             }
         }
     }

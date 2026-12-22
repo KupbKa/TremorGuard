@@ -14,7 +14,7 @@
 - `src/TremorGuard/Services/` — `SettingsService` (JSON), `StartupService` (реестр), `TrayService`
 
 ## Ключевые элементы и связи
-- `MouseHook` (`WH_MOUSE_LL`) -> `UiTargetAssist` (фоновый UIA-опрос) + `MouseSmoother` (One Euro Filter + deadzone) + `InputDebouncer`
+- `MouseHook` (`WH_MOUSE_LL`) -> `UiTargetAssist` + `MouseSmoother` (накопление дельты + One Euro Filter + ограничитель рывков) + `InputDebouncer` (debounce + защита от клика при рывке)
 - `KeyboardHook` (`WH_KEYBOARD_LL`) -> `InputDebouncer` (отсечение повторных нажатий с сохранением парности Down/Up)
 - `HotkeyManager` -> глобальная клавиша `Ctrl+Alt+P` для мгновенной паузы/включения
 
@@ -24,8 +24,8 @@
 - Модульность: файлы до 300–400 строк, обязательный `dotnet build`
 
 ## Текущий статус
-- Реализована и собрана первая рабочая версия `TremorGuard.exe` (39 КБ, 0 ошибок, 0 предупреждений)
-- Требуется живое тестирование пользователем на Windows 10
+- Переделан `MouseSmoother` на накопление смещения по дельте (нормальная скорость) + фильтр спастических рывков и защита от случайных кликов во время рывка
+- Собрано без ошибок (`TremorGuard.exe`, ~42 КБ), требуется живое тестирование пользователем
 
 ## Тупики и запрещённые подходы
 - Не вызывать UI Automation синхронно внутри `WH_MOUSE_LL` (риск таймаута хука Windows)

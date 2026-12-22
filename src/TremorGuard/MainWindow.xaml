@@ -88,6 +88,24 @@
                             <Slider x:Name="DeadzoneSlider" Grid.Column="1" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="DeadzoneValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
+
+                        <CheckBox x:Name="JerkFilterCheck"
+                                  Content="Подавлять резкие спастические рывки курсора"
+                                  FontWeight="SemiBold"
+                                  Margin="0,12,0,0"
+                                  Checked="SettingChanged"
+                                  Unchecked="SettingChanged"/>
+
+                        <Grid Margin="28,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="85"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Порог рывка (скорость):" FontSize="15" VerticalAlignment="Center" Foreground="#E2E8F0"/>
+                            <Slider x:Name="MaxSpeedSlider" Grid.Column="1" Minimum="1000" Maximum="6000" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <TextBlock x:Name="MaxSpeedValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
                     </StackPanel>
                 </Border>
 
@@ -132,6 +150,12 @@
                             <Slider x:Name="ClickDebounceSlider" Grid.Column="1" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
                             <TextBlock x:Name="ClickDebounceValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
+
+                        <CheckBox x:Name="BlockClickDuringSpikeCheck"
+                                  Content="Блокировать случайный клик во время резкого рывка мыши"
+                                  Margin="0,10,0,0"
+                                  Checked="SettingChanged"
+                                  Unchecked="SettingChanged"/>
                     </StackPanel>
                 </Border>
 

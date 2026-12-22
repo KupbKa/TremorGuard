@@ -24,6 +24,7 @@ namespace TremorGuard.Models
         [DataMember] public int ClickDebounceMs { get; set; } = 150;
         [DataMember] public bool BlockClickDuringSpike { get; set; } = true;
         [DataMember] public bool ScrollFilterEnabled { get; set; } = true;
+        [DataMember] public bool BlockExtraMouseButtons { get; set; } = false;
         [DataMember] public bool ClickLockEnabled { get; set; } = false;
         [DataMember] public int ClickLockHoldMs { get; set; } = 600;
         [DataMember] public bool DwellClickEnabled { get; set; } = false;
@@ -59,6 +60,7 @@ namespace TremorGuard.Models
             ClickDebounceMs = 150;
             BlockClickDuringSpike = true;
             ScrollFilterEnabled = true;
+            BlockExtraMouseButtons = false;
             ClickLockEnabled = false;
             ClickLockHoldMs = 600;
             DwellClickEnabled = false;

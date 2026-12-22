@@ -424,6 +424,12 @@
                                       Checked="SettingChanged"
                                       Unchecked="SettingChanged"/>
 
+                            <CheckBox x:Name="BlockExtraButtonsCheck"
+                                      Content="Блокировать среднюю (колёсико) и боковые кнопки мыши"
+                                      Margin="0,8,0,0"
+                                      Checked="SettingChanged"
+                                      Unchecked="SettingChanged"/>
+
                             <CheckBox x:Name="ClickFreezeCheck"
                                       Content="Фиксировать курсор на месте в момент клика (анти-срыв)"
                                       FontWeight="SemiBold"

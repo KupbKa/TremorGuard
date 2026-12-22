@@ -25,6 +25,7 @@ namespace TremorGuard.Filters
         public int SpikeClickGuardMs { get; set; } = 90;
 
         public bool ScrollFilterEnabled { get; set; } = true;
+        public bool BlockExtraMouseButtons { get; set; } = false;
 
         public bool KeyFilterEnabled { get; set; } = true;
         public int KeyDebounceMs { get; set; } = 100;
@@ -92,6 +93,15 @@ namespace TremorGuard.Filters
 
         public bool ShouldSuppressMouseButton(MouseButtonType button, bool isDown, double msSinceLastSpike = double.MaxValue)
         {
+            if (BlockExtraMouseButtons && (button == MouseButtonType.Middle || button == MouseButtonType.XButton))
+            {
+                if (isDown)
+                {
+                    SuppressedClicksCount++;
+                }
+                return true;
+            }
+
             if (!ClickFilterEnabled && !BlockClickDuringSpike)
             {
                 return false;

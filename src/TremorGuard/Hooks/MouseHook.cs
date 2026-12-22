@@ -8,7 +8,8 @@ namespace TremorGuard.Hooks
     {
         Left,
         Right,
-        Middle
+        Middle,
+        XButton
     }
 
     public sealed class MouseHook : IDisposable
@@ -106,6 +107,10 @@ namespace TremorGuard.Hooks
                     button = MouseButtonType.Middle; isDown = true; return true;
                 case NativeMethods.WM_MBUTTONUP:
                     button = MouseButtonType.Middle; isDown = false; return true;
+                case NativeMethods.WM_XBUTTONDOWN:
+                    button = MouseButtonType.XButton; isDown = true; return true;
+                case NativeMethods.WM_XBUTTONUP:
+                    button = MouseButtonType.XButton; isDown = false; return true;
                 default:
                     button = default; isDown = false; return false;
             }

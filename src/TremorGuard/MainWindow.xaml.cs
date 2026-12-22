@@ -186,6 +186,7 @@ namespace TremorGuard
             ClickDebounceSlider.Value = _settings.ClickDebounceMs;
             BlockClickDuringSpikeCheck.IsChecked = _settings.BlockClickDuringSpike;
             ScrollFilterCheck.IsChecked = _settings.ScrollFilterEnabled;
+            BlockExtraButtonsCheck.IsChecked = _settings.BlockExtraMouseButtons;
             ClickFreezeCheck.IsChecked = _settings.ClickFreezeEnabled;
             ClickFreezeSlider.Value = _settings.ClickFreezeMs;
             ClickLockCheck.IsChecked = _settings.ClickLockEnabled;
@@ -228,6 +229,7 @@ namespace TremorGuard
             _debouncer.ClickDebounceMs = _settings.ClickDebounceMs;
             _debouncer.BlockClickDuringSpike = _settings.BlockClickDuringSpike;
             _debouncer.ScrollFilterEnabled = _settings.ScrollFilterEnabled;
+            _debouncer.BlockExtraMouseButtons = _settings.BlockExtraMouseButtons;
             _debouncer.KeyFilterEnabled = _settings.KeyFilterEnabled;
             _debouncer.KeyDebounceMs = _settings.KeyDebounceMs;
 
@@ -266,6 +268,7 @@ namespace TremorGuard
             _settings.ClickDebounceMs = (int)Math.Round(ClickDebounceSlider.Value);
             _settings.BlockClickDuringSpike = BlockClickDuringSpikeCheck.IsChecked == true;
             _settings.ScrollFilterEnabled = ScrollFilterCheck.IsChecked == true;
+            _settings.BlockExtraMouseButtons = BlockExtraButtonsCheck.IsChecked == true;
             _settings.ClickFreezeEnabled = ClickFreezeCheck.IsChecked == true;
             _settings.ClickFreezeMs = (int)Math.Round(ClickFreezeSlider.Value);
             _settings.ClickLockEnabled = ClickLockCheck.IsChecked == true;
@@ -409,6 +412,7 @@ namespace TremorGuard
             ClickRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
             BlockClickDuringSpikeCheck.Content = LocalizationService.T("ChkClickOnSpike");
             ScrollFilterCheck.Content = LocalizationService.T("ChkScrollFilter");
+            BlockExtraButtonsCheck.Content = LocalizationService.T("ChkBlockExtraButtons");
             ClickFreezeCheck.Content = LocalizationService.T("ChkClickFreeze");
             ClickHoldLabel.Text = LocalizationService.T("LblClickHold");
             ClickLockCheck.Content = LocalizationService.T("ChkClickLock");

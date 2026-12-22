@@ -23,10 +23,12 @@ namespace TremorGuard.Models
         [DataMember] public bool ClickFilterEnabled { get; set; } = true;
         [DataMember] public int ClickDebounceMs { get; set; } = 150;
         [DataMember] public bool BlockClickDuringSpike { get; set; } = true;
+        [DataMember] public bool ScrollFilterEnabled { get; set; } = true;
 
         [DataMember] public bool KeyFilterEnabled { get; set; } = true;
         [DataMember] public int KeyDebounceMs { get; set; } = 100;
 
+        [DataMember] public bool StatusNotificationsEnabled { get; set; } = true;
         [DataMember] public bool StartWithWindows { get; set; } = false;
         [DataMember] public bool StartMinimized { get; set; } = false;
         [DataMember] public string ThemeMode { get; set; } = "Dark";

@@ -15,10 +15,16 @@ namespace TremorGuard.Filters
         private readonly Dictionary<uint, bool> _isKeyPhysicallyDown = new Dictionary<uint, bool>();
         private readonly Dictionary<uint, bool> _suppressedKeyDown = new Dictionary<uint, bool>();
 
+        private long _lastScrollAttemptTicks;
+        private long _lastPassedScrollTicks;
+        private int _lastScrollDir;
+
         public bool ClickFilterEnabled { get; set; } = true;
         public int ClickDebounceMs { get; set; } = 140;
         public bool BlockClickDuringSpike { get; set; } = true;
         public int SpikeClickGuardMs { get; set; } = 90;
+
+        public bool ScrollFilterEnabled { get; set; } = true;
 
         public bool KeyFilterEnabled { get; set; } = true;
         public int KeyDebounceMs { get; set; } = 100;
@@ -35,6 +41,52 @@ namespace TremorGuard.Filters
                 _lastKeyUpTicks.Clear();
                 _isKeyPhysicallyDown.Clear();
                 _suppressedKeyDown.Clear();
+                _lastScrollAttemptTicks = 0;
+                _lastPassedScrollTicks = 0;
+                _lastScrollDir = 0;
+            }
+        }
+
+        public bool ShouldSuppressMouseWheel(int delta)
+        {
+            if (!ScrollFilterEnabled || delta == 0)
+            {
+                return false;
+            }
+
+            lock (_lock)
+            {
+                int dir = delta > 0 ? 1 : -1;
+                long now = Stopwatch.GetTimestamp();
+
+                // Если серия прокрутки в ту же сторону уже активна (< 450 мс с прошлого пропущенного шага), пропускаем сразу
+                if (_lastPassedScrollTicks > 0 && dir == _lastScrollDir)
+                {
+                    double sincePassed = (double)(now - _lastPassedScrollTicks) * 1000.0 / Stopwatch.Frequency;
+                    if (sincePassed < 450)
+                    {
+                        _lastPassedScrollTicks = now;
+                        _lastScrollAttemptTicks = now;
+                        return false;
+                    }
+                }
+
+                // Второй щелчок в ту же сторону за 350 мс подтверждает намерение и открывает серию
+                if (_lastScrollAttemptTicks > 0 && dir == _lastScrollDir)
+                {
+                    double sinceAttempt = (double)(now - _lastScrollAttemptTicks) * 1000.0 / Stopwatch.Frequency;
+                    if (sinceAttempt < 350)
+                    {
+                        _lastPassedScrollTicks = now;
+                        _lastScrollAttemptTicks = now;
+                        return false;
+                    }
+                }
+
+                _lastScrollDir = dir;
+                _lastScrollAttemptTicks = now;
+                SuppressedClicksCount++;
+                return true;
             }
         }
 

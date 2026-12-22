@@ -347,6 +347,12 @@
                                       Checked="SettingChanged"
                                       Unchecked="SettingChanged"/>
 
+                            <CheckBox x:Name="ScrollFilterCheck"
+                                      Content="Фильтровать случайные прокрутки колёсика мыши"
+                                      Margin="0,8,0,0"
+                                      Checked="SettingChanged"
+                                      Unchecked="SettingChanged"/>
+
                             <CheckBox x:Name="ClickFreezeCheck"
                                       Content="Фиксировать курсор на месте в момент клика (анти-срыв)"
                                       FontWeight="SemiBold"
@@ -400,8 +406,13 @@
                     <!-- Системные настройки -->
                     <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1.5" CornerRadius="12" Padding="18">
                         <StackPanel>
+                            <CheckBox x:Name="StatusNotifyCheck"
+                                      Content="Звук и всплывающее уведомление при паузе (Ctrl+Alt+P)"
+                                      Checked="SettingChanged"
+                                      Unchecked="SettingChanged"/>
                             <CheckBox x:Name="StartupCheck"
                                       Content="Запускать вместе с Windows (свёрнутым в трей)"
+                                      Margin="0,8,0,0"
                                       Checked="StartupCheck_Changed"
                                       Unchecked="StartupCheck_Changed"/>
                         </StackPanel>

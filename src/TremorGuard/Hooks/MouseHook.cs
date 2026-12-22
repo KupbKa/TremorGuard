@@ -18,6 +18,7 @@ namespace TremorGuard.Hooks
 
         public Func<int, int, (int x, int y, bool suppressOriginal)> OnMouseMove;
         public Func<MouseButtonType, bool, bool> OnMouseButton;
+        public Func<int, bool> OnMouseWheel;
 
         public MouseHook()
         {
@@ -65,6 +66,15 @@ namespace TremorGuard.Hooks
                             NativeMethods.SetCursorPos(newX, newY);
                             return (IntPtr)1;
                         }
+                    }
+                }
+                else if (msg == NativeMethods.WM_MOUSEWHEEL)
+                {
+                    var handler = OnMouseWheel;
+                    int delta = (short)(info.mouseData >> 16);
+                    if (handler != null && handler(delta))
+                    {
+                        return (IntPtr)1;
                     }
                 }
                 else if (TryParseButton(msg, out var button, out bool isDown))

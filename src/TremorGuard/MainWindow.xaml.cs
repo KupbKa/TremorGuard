@@ -105,6 +105,12 @@ namespace TremorGuard
                 return suppress;
             };
 
+            _mouseHook.OnMouseWheel = delta =>
+            {
+                if (_calibrationService.IsRecording || _isCalibrating || !_settings.MasterEnabled) return false;
+                return _debouncer.ShouldSuppressMouseWheel(delta);
+            };
+
             _keyboardHook.OnKeyEvent = (vk, isDown) =>
             {
                 if (_calibrationService.IsRecording)
@@ -144,12 +150,14 @@ namespace TremorGuard
             ClickFilterCheck.IsChecked = _settings.ClickFilterEnabled;
             ClickDebounceSlider.Value = _settings.ClickDebounceMs;
             BlockClickDuringSpikeCheck.IsChecked = _settings.BlockClickDuringSpike;
+            ScrollFilterCheck.IsChecked = _settings.ScrollFilterEnabled;
             ClickFreezeCheck.IsChecked = _settings.ClickFreezeEnabled;
             ClickFreezeSlider.Value = _settings.ClickFreezeMs;
 
             KeyFilterCheck.IsChecked = _settings.KeyFilterEnabled;
             KeyDebounceSlider.Value = _settings.KeyDebounceMs;
 
+            StatusNotifyCheck.IsChecked = _settings.StatusNotificationsEnabled;
             StartupCheck.IsChecked = _settings.StartWithWindows;
 
             _isLoadingUi = false;
@@ -177,6 +185,7 @@ namespace TremorGuard
             _debouncer.ClickFilterEnabled = _settings.ClickFilterEnabled;
             _debouncer.ClickDebounceMs = _settings.ClickDebounceMs;
             _debouncer.BlockClickDuringSpike = _settings.BlockClickDuringSpike;
+            _debouncer.ScrollFilterEnabled = _settings.ScrollFilterEnabled;
             _debouncer.KeyFilterEnabled = _settings.KeyFilterEnabled;
             _debouncer.KeyDebounceMs = _settings.KeyDebounceMs;
         }
@@ -197,11 +206,13 @@ namespace TremorGuard
             _settings.ClickFilterEnabled = ClickFilterCheck.IsChecked == true;
             _settings.ClickDebounceMs = (int)Math.Round(ClickDebounceSlider.Value);
             _settings.BlockClickDuringSpike = BlockClickDuringSpikeCheck.IsChecked == true;
+            _settings.ScrollFilterEnabled = ScrollFilterCheck.IsChecked == true;
             _settings.ClickFreezeEnabled = ClickFreezeCheck.IsChecked == true;
             _settings.ClickFreezeMs = (int)Math.Round(ClickFreezeSlider.Value);
 
             _settings.KeyFilterEnabled = KeyFilterCheck.IsChecked == true;
             _settings.KeyDebounceMs = (int)Math.Round(KeyDebounceSlider.Value);
+            _settings.StatusNotificationsEnabled = StatusNotifyCheck.IsChecked == true;
 
             UpdateValueLabels();
             ApplySettingsToFilters();
@@ -226,6 +237,19 @@ namespace TremorGuard
             ApplySettingsToFilters();
             UpdateMasterStatusUi();
             _settingsService.Save(_settings);
+
+            if (_settings.StatusNotificationsEnabled)
+            {
+                if (_settings.MasterEnabled)
+                {
+                    System.Media.SystemSounds.Asterisk.Play();
+                }
+                else
+                {
+                    System.Media.SystemSounds.Exclamation.Play();
+                }
+                StatusToastWindow.ShowStatus(_settings.MasterEnabled, _settings.ThemeMode);
+            }
         }
 
         private void UpdateMasterStatusUi()
@@ -315,11 +339,13 @@ namespace TremorGuard
             ClickFilterCheck.Content = LocalizationService.T("ChkClickFilter");
             ClickRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
             BlockClickDuringSpikeCheck.Content = LocalizationService.T("ChkClickOnSpike");
+            ScrollFilterCheck.Content = LocalizationService.T("ChkScrollFilter");
             ClickFreezeCheck.Content = LocalizationService.T("ChkClickFreeze");
             ClickHoldLabel.Text = LocalizationService.T("LblClickHold");
 
             KeyFilterCheck.Content = LocalizationService.T("ChkKeyFilter");
             KeyRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
+            StatusNotifyCheck.Content = LocalizationService.T("ChkStatusNotify");
             StartupCheck.Content = LocalizationService.T("ChkStartup");
 
             ResetButton.Content = LocalizationService.T("BtnReset");

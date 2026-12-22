@@ -116,6 +116,7 @@ namespace TremorGuard
             StartupCheck.IsChecked = _settings.StartWithWindows;
 
             _isLoadingUi = false;
+            ApplyTheme(_settings.ThemeMode);
             UpdateValueLabels();
             UpdateMasterStatusUi();
         }
@@ -190,17 +191,83 @@ namespace TremorGuard
         private void UpdateMasterStatusUi()
         {
             bool active = _settings.MasterEnabled;
-            StatusTitleText.Text = active ? "ФИЛЬТРЫ АКТИВНЫ" : "ФИЛЬТРЫ НА ПАУЗЕ";
-            StatusTitleText.Foreground = new SolidColorBrush(active
-                ? Color.FromRgb(74, 222, 128)
-                : Color.FromRgb(251, 191, 36));
+            bool isLight = string.Equals(_settings.ThemeMode, "Light", StringComparison.OrdinalIgnoreCase);
 
-            MasterToggleButton.Content = active ? "Поставить на паузу" : "Включить фильтры";
-            MasterToggleButton.Background = new SolidColorBrush(active
-                ? Color.FromRgb(22, 163, 74)
-                : Color.FromRgb(217, 119, 6));
+            StatusTitleText.Text = active ? "▶ ФИЛЬТРЫ АКТИВНЫ" : "⏸ ФИЛЬТРЫ НА ПАУЗЕ";
+            StatusTitleText.Foreground = new SolidColorBrush(active
+                ? (isLight ? Color.FromRgb(29, 78, 216) : Color.FromRgb(96, 165, 250))
+                : (isLight ? Color.FromRgb(161, 98, 7) : Color.FromRgb(250, 204, 21)));
+
+            if (active)
+            {
+                MasterToggleButton.Content = "⏸ Поставить на паузу";
+                MasterToggleButton.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+                MasterToggleButton.Foreground = Brushes.White;
+                MasterToggleButton.BorderBrush = new SolidColorBrush(Color.FromRgb(147, 197, 253));
+            }
+            else
+            {
+                MasterToggleButton.Content = "▶ Включить фильтры";
+                MasterToggleButton.Background = new SolidColorBrush(Color.FromRgb(250, 204, 21));
+                MasterToggleButton.Foreground = new SolidColorBrush(Color.FromRgb(17, 24, 39));
+                MasterToggleButton.BorderBrush = new SolidColorBrush(Color.FromRgb(254, 240, 138));
+            }
 
             _trayService.UpdateState(active);
+        }
+
+        private void ThemeButton_Click(object sender, RoutedEventArgs e)
+        {
+            string next = _settings.ThemeMode switch
+            {
+                "Dark" => "Light",
+                "Light" => "HighContrast",
+                _ => "Dark"
+            };
+            _settings.ThemeMode = next;
+            ApplyTheme(next);
+            UpdateMasterStatusUi();
+            _settingsService.Save(_settings);
+        }
+
+        private void ApplyTheme(string mode)
+        {
+            var res = Application.Current.Resources;
+            switch (mode)
+            {
+                case "Light":
+                    res["BgWindow"] = new SolidColorBrush(Color.FromRgb(243, 244, 246));
+                    res["BgCard"] = new SolidColorBrush(Color.FromRgb(255, 255, 255));
+                    res["BorderCard"] = new SolidColorBrush(Color.FromRgb(148, 163, 184));
+                    res["TextPrimary"] = new SolidColorBrush(Color.FromRgb(17, 24, 39));
+                    res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(55, 65, 81));
+                    res["BtnSecondaryBg"] = new SolidColorBrush(Color.FromRgb(226, 232, 240));
+                    res["BtnExitBg"] = new SolidColorBrush(Color.FromRgb(229, 231, 235));
+                    ThemeButton.Content = "Тема: Светлая";
+                    break;
+
+                case "HighContrast":
+                    res["BgWindow"] = new SolidColorBrush(Color.FromRgb(0, 0, 0));
+                    res["BgCard"] = new SolidColorBrush(Color.FromRgb(12, 12, 12));
+                    res["BorderCard"] = new SolidColorBrush(Color.FromRgb(255, 255, 255));
+                    res["TextPrimary"] = new SolidColorBrush(Color.FromRgb(255, 255, 255));
+                    res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(250, 204, 21));
+                    res["BtnSecondaryBg"] = new SolidColorBrush(Color.FromRgb(24, 24, 27));
+                    res["BtnExitBg"] = new SolidColorBrush(Color.FromRgb(30, 30, 30));
+                    ThemeButton.Content = "Тема: Контраст";
+                    break;
+
+                default:
+                    res["BgWindow"] = new SolidColorBrush(Color.FromRgb(24, 26, 31));
+                    res["BgCard"] = new SolidColorBrush(Color.FromRgb(34, 38, 46));
+                    res["BorderCard"] = new SolidColorBrush(Color.FromRgb(59, 66, 82));
+                    res["TextPrimary"] = new SolidColorBrush(Color.FromRgb(243, 244, 246));
+                    res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(203, 213, 225));
+                    res["BtnSecondaryBg"] = new SolidColorBrush(Color.FromRgb(51, 65, 85));
+                    res["BtnExitBg"] = new SolidColorBrush(Color.FromRgb(55, 65, 81));
+                    ThemeButton.Content = "Тема: Тёмная";
+                    break;
+            }
         }
 
         private void UpdateValueLabels()

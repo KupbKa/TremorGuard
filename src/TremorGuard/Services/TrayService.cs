@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -10,13 +11,17 @@ namespace TremorGuard.Services
         private readonly NotifyIcon _notifyIcon;
         private readonly ToolStripMenuItem _openItem;
         private readonly ToolStripMenuItem _toggleItem;
+        private readonly ToolStripMenuItem _profilesMenu;
+        private readonly Dictionary<string, ToolStripMenuItem> _profileItems = new Dictionary<string, ToolStripMenuItem>(StringComparer.OrdinalIgnoreCase);
         private readonly ToolStripMenuItem _exitItem;
         private Icon _activeIcon;
         private Icon _pausedIcon;
         private bool _lastActive = true;
+        private string _activeProfileId = ProfileService.BalancedId;
 
         public event Action OpenRequested;
         public event Action ToggleRequested;
+        public event Action<string> ProfileSelected;
         public event Action ExitRequested;
 
         public TrayService()
@@ -31,11 +36,22 @@ namespace TremorGuard.Services
             _toggleItem = new ToolStripMenuItem(LocalizationService.T("TrayPause"));
             _toggleItem.Click += (_, _) => ToggleRequested?.Invoke();
 
+            _profilesMenu = new ToolStripMenuItem(LocalizationService.T("TrayProfiles"));
+            foreach (var preset in ProfileService.Presets)
+            {
+                string id = preset.Id;
+                var item = new ToolStripMenuItem(LocalizationService.T(preset.LocalizationKey));
+                item.Click += (_, _) => ProfileSelected?.Invoke(id);
+                _profileItems[id] = item;
+                _profilesMenu.DropDownItems.Add(item);
+            }
+
             _exitItem = new ToolStripMenuItem(LocalizationService.T("TrayExit"));
             _exitItem.Click += (_, _) => ExitRequested?.Invoke();
 
             menu.Items.Add(_openItem);
             menu.Items.Add(_toggleItem);
+            menu.Items.Add(_profilesMenu);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(_exitItem);
 
@@ -56,7 +72,25 @@ namespace TremorGuard.Services
             _notifyIcon.Text = LocalizationService.T(isActive ? "TrayTooltipActive" : "TrayTooltipPaused");
             _openItem.Text = LocalizationService.T("TrayOpen");
             _toggleItem.Text = LocalizationService.T(isActive ? "TrayPause" : "TrayResume");
+            _profilesMenu.Text = LocalizationService.T("TrayProfiles");
+            foreach (var preset in ProfileService.Presets)
+            {
+                if (_profileItems.TryGetValue(preset.Id, out var item))
+                {
+                    item.Text = LocalizationService.T(preset.LocalizationKey);
+                    item.Checked = string.Equals(_activeProfileId, preset.Id, StringComparison.OrdinalIgnoreCase);
+                }
+            }
             _exitItem.Text = LocalizationService.T("TrayExit");
+        }
+
+        public void UpdateProfile(string activeProfileId)
+        {
+            _activeProfileId = activeProfileId ?? ProfileService.CustomProfileId;
+            foreach (var pair in _profileItems)
+            {
+                pair.Value.Checked = string.Equals(_activeProfileId, pair.Key, StringComparison.OrdinalIgnoreCase);
+            }
         }
 
         public void RefreshLocalization() => UpdateState(_lastActive);

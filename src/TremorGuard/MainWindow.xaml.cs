@@ -127,6 +127,7 @@ namespace TremorGuard
 
             _trayService.OpenRequested += RestoreFromTray;
             _trayService.ToggleRequested += ToggleMasterState;
+            _trayService.ProfileSelected += SelectProfile;
             _trayService.ExitRequested += ExitApplication;
 
             _uiAssist.Start();
@@ -166,6 +167,7 @@ namespace TremorGuard
             ApplyUiScale(_settings.UiScale > 0 ? _settings.UiScale : UiScaleHelper.ComputeAutoScale(this));
             UpdateValueLabels();
             UpdateMasterStatusUi();
+            UpdateProfileUi();
             UpdateStatsText();
         }
 
@@ -215,6 +217,7 @@ namespace TremorGuard
             _settings.StatusNotificationsEnabled = StatusNotifyCheck.IsChecked == true;
 
             UpdateValueLabels();
+            UpdateProfileUi();
             ApplySettingsToFilters();
             _settingsService.Save(_settings);
         }
@@ -327,6 +330,13 @@ namespace TremorGuard
             CalCardDescText.Text = LocalizationService.T("CalCardDesc");
             CalibrateButton.Content = LocalizationService.T("BtnCalibrate");
 
+            ProfilesTitleText.Text = LocalizationService.T("ProfilesTitle");
+            CustomProfileText.Text = LocalizationService.T("ProfileCustom");
+            ProfileMildButton.Content = LocalizationService.T("ProfileMild");
+            ProfileBalancedButton.Content = LocalizationService.T("ProfileBalanced");
+            ProfileStrongButton.Content = LocalizationService.T("ProfileStrong");
+            ProfileLowLatencyButton.Content = LocalizationService.T("ProfileLowLatency");
+
             MouseSmoothingCheck.Content = LocalizationService.T("ChkMouseSmooth");
             SmoothStrengthLabel.Text = LocalizationService.T("LblSmoothStrength");
             DeadzoneLabel.Text = LocalizationService.T("LblDeadzone");
@@ -367,7 +377,59 @@ namespace TremorGuard
             _settings.ThemeMode = next;
             ApplyTheme(next);
             UpdateMasterStatusUi();
+            UpdateProfileUi();
             _settingsService.Save(_settings);
+        }
+
+        private void ProfileButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button btn && btn.Tag is string profileId)
+            {
+                SelectProfile(profileId);
+            }
+        }
+
+        private void SelectProfile(string profileId)
+        {
+            if (!ProfileService.ApplyProfile(_settings, profileId)) return;
+
+            _mouseSmoother.Reset();
+            _debouncer.Reset();
+            LoadSettingsToUi();
+            ApplySettingsToFilters();
+            _settingsService.Save(_settings);
+        }
+
+        private void UpdateProfileUi()
+        {
+            string activeId = ProfileService.DetectProfile(_settings);
+            CustomProfileBadge.Visibility = activeId == ProfileService.CustomProfileId
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            var buttons = new[]
+            {
+                ProfileMildButton,
+                ProfileBalancedButton,
+                ProfileStrongButton,
+                ProfileLowLatencyButton
+            };
+
+            var activeBg = (Brush)Application.Current.Resources["AccentBlue"];
+            var activeBorder = new SolidColorBrush(Color.FromRgb(147, 197, 253));
+            var defaultBg = (Brush)Application.Current.Resources["BtnSecondaryBg"];
+            var defaultFg = (Brush)Application.Current.Resources["TextPrimary"];
+            var defaultBorder = (Brush)Application.Current.Resources["BorderCard"];
+
+            foreach (var btn in buttons)
+            {
+                bool isSelected = string.Equals(btn.Tag as string, activeId, StringComparison.OrdinalIgnoreCase);
+                btn.Background = isSelected ? activeBg : defaultBg;
+                btn.Foreground = isSelected ? Brushes.White : defaultFg;
+                btn.BorderBrush = isSelected ? activeBorder : defaultBorder;
+            }
+
+            _trayService.UpdateProfile(activeId);
         }
 
         private void ApplyTheme(string mode)

@@ -12,7 +12,7 @@
 - `src/TremorGuard/Hooks/` — `NativeMethods`, `MouseHook`, `KeyboardHook`, `HotkeyManager`
 - `src/TremorGuard/Filters/` — `OneEuroFilter`, `MouseSmoother`, `InputDebouncer`, `UiTargetAssist`
 - `src/TremorGuard/Models/AppSettings.cs` — модель настроек
-- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `UiScaleHelper`, `StatusToastWindow`, `WindowThemeHelper`
+- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `ProfileService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `UiScaleHelper`, `StatusToastWindow`, `WindowThemeHelper`
 - `src/TremorGuard/Assets/app.ico` — минимальная 3-размерная иконка приложения (7.8 КБ)
 
 ## Ключевые элементы и связи
@@ -29,7 +29,8 @@
 - Разделены настройки на главный экран и сворачиваемую панель «Дополнительные опции»
 - Добавлен фильтр случайной прокрутки колёсика (`ScrollFilterEnabled` в `MouseHook`/`InputDebouncer`)
 - Добавлены звуковой сигнал и всплывающее уведомление (`StatusToastWindow`) при переключении паузы (`Ctrl+Alt+P`)
-- Следующий шаг плана: быстрые профили (Шаг 3) и ClickLock / Dwell Click (Шаг 4)
+- Добавлены быстрые профили (`ProfileService`: Мягкий, Сбалансированный, Сильный тремор, Минимум задержек) в главное окно и меню трея
+- Следующий шаг плана: ClickLock / Dwell Click (Шаг 4)
 - Собрано без ошибок (`TremorGuard.exe`, 0 предупреждений)
 
 ## Тупики и запрещённые подходы

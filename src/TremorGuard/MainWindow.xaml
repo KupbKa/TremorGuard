@@ -211,6 +211,77 @@
                     </Grid>
                 </Border>
 
+                <!-- Быстрые профили -->
+                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1.5" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ProfilesTitleText"
+                                       Text="Quick Profiles"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimary}"/>
+                            <Border x:Name="CustomProfileBadge"
+                                    Grid.Column="1"
+                                    Background="{DynamicResource BtnSecondaryBg}"
+                                    BorderBrush="{DynamicResource BorderCard}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="10,4"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="CustomProfileText"
+                                           Text="Custom"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSecondary}"/>
+                            </Border>
+                        </Grid>
+
+                        <UniformGrid Columns="4">
+                            <Button x:Name="ProfileMildButton"
+                                    Style="{StaticResource AccessibleButtonStyle}"
+                                    Tag="Mild"
+                                    Click="ProfileButton_Click"
+                                    Height="44"
+                                    Margin="0,0,6,0"
+                                    Padding="8,0"
+                                    FontSize="14"
+                                    Content="Mild"/>
+                            <Button x:Name="ProfileBalancedButton"
+                                    Style="{StaticResource AccessibleButtonStyle}"
+                                    Tag="Balanced"
+                                    Click="ProfileButton_Click"
+                                    Height="44"
+                                    Margin="3,0"
+                                    Padding="8,0"
+                                    FontSize="14"
+                                    Content="Balanced"/>
+                            <Button x:Name="ProfileStrongButton"
+                                    Style="{StaticResource AccessibleButtonStyle}"
+                                    Tag="Strong"
+                                    Click="ProfileButton_Click"
+                                    Height="44"
+                                    Margin="3,0"
+                                    Padding="8,0"
+                                    FontSize="14"
+                                    Content="Strong Tremor"/>
+                            <Button x:Name="ProfileLowLatencyButton"
+                                    Style="{StaticResource AccessibleButtonStyle}"
+                                    Tag="LowLatency"
+                                    Click="ProfileButton_Click"
+                                    Height="44"
+                                    Margin="6,0,0,0"
+                                    Padding="8,0"
+                                    FontSize="14"
+                                    Content="Low Latency"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
                 <!-- Сглаживание мыши и рывки -->
                 <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1.5" CornerRadius="12" Padding="18" Margin="0,0,0,14">
                     <StackPanel>

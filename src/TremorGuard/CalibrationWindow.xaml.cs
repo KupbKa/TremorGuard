@@ -40,6 +40,7 @@ namespace TremorGuard
             _timer.Interval = TimeSpan.FromMilliseconds(50);
             _timer.Tick += Timer_Tick;
             ApplyLocalization();
+            Loaded += (_, _) => BeginPreparation();
         }
 
         private void ApplyLocalization()

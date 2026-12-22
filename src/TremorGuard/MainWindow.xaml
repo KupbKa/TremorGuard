@@ -52,10 +52,12 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <Button x:Name="MinimizeButton"
                                 Style="{StaticResource WindowCaptionButtonStyle}"
+                                Margin="0,0,10,0"
                                 Content="─"
                                 Click="MinimizeButton_Click"/>
                         <Button x:Name="MaximizeButton"
                                 Style="{StaticResource WindowCaptionButtonStyle}"
+                                Margin="0,0,16,0"
                                 Content="□"
                                 Click="MaximizeButton_Click"/>
                         <Button x:Name="CloseWindowButton"

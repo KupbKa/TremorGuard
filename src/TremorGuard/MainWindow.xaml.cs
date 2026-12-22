@@ -27,6 +27,7 @@ namespace TremorGuard
         private bool _isLoadingUi;
         private bool _isCalibrating;
         private bool _isExiting;
+        private bool _showAdvanced;
         private double _currentScale = 1.0;
 
         private const double BaseWindowWidth = 760;
@@ -324,6 +325,7 @@ namespace TremorGuard
             ResetButton.Content = LocalizationService.T("BtnReset");
             HideToTrayButton.Content = LocalizationService.T("BtnHideTray");
             ExitButton.Content = LocalizationService.T("BtnExit");
+            AdvancedOptionsButton.Content = LocalizationService.T(_showAdvanced ? "BtnAdvancedHide" : "BtnAdvancedShow");
 
             _trayService.RefreshLocalization();
         }
@@ -463,6 +465,13 @@ namespace TremorGuard
                 WindowState = WindowState.Normal;
             }
             Activate();
+        }
+
+        private void AdvancedOptionsButton_Click(object sender, RoutedEventArgs e)
+        {
+            _showAdvanced = !_showAdvanced;
+            AdvancedOptionsPanel.Visibility = _showAdvanced ? Visibility.Visible : Visibility.Collapsed;
+            AdvancedOptionsButton.Content = LocalizationService.T(_showAdvanced ? "BtnAdvancedHide" : "BtnAdvancedShow");
         }
 
         private void ZoomOutButton_Click(object sender, RoutedEventArgs e)

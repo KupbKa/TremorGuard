@@ -48,6 +48,7 @@ jobs:
             "",
             "### Verification",
             "- **SHA-256 (``TremorGuard.exe``):** ``$env:EXE_SHA256``",
+            "- **VirusTotal:** [Scan report](https://www.virustotal.com/gui/file/$env:EXE_SHA256)",
             "- **Build Provenance Attestation:**",
             "  ``````powershell",
             "  gh attestation verify TremorGuard.exe --owner KupbKa",

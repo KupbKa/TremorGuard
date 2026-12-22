@@ -27,6 +27,12 @@ namespace TremorGuard
         private bool _isLoadingUi;
         private bool _isCalibrating;
         private bool _isExiting;
+        private double _currentScale = 1.0;
+
+        private const double BaseWindowWidth = 760;
+        private const double BaseWindowHeight = 800;
+        private const double BaseMinWidth = 660;
+        private const double BaseMinHeight = 640;
 
         public MainWindow(bool startMinimized)
         {
@@ -47,7 +53,14 @@ namespace TremorGuard
             }
             else
             {
-                SourceInitialized += (_, _) => _hotkeyManager.Register(this);
+                SourceInitialized += (_, _) =>
+                {
+                    _hotkeyManager.Register(this);
+                    if (_settings.UiScale <= 0)
+                    {
+                        ApplyUiScale(UiScaleHelper.ComputeAutoScale(this));
+                    }
+                };
             }
 
             StateChanged += (_, _) => UpdateWindowStateChrome();
@@ -141,6 +154,7 @@ namespace TremorGuard
             _isLoadingUi = false;
             ApplyTheme(_settings.ThemeMode);
             ApplyLocalization();
+            ApplyUiScale(_settings.UiScale > 0 ? _settings.UiScale : UiScaleHelper.ComputeAutoScale(this));
             UpdateValueLabels();
             UpdateMasterStatusUi();
             UpdateStatsText();
@@ -394,7 +408,7 @@ namespace TremorGuard
             _isCalibrating = true;
             try
             {
-                var dlg = new CalibrationWindow(_calibrationService, _settings)
+                var dlg = new CalibrationWindow(_calibrationService, _settings, _currentScale)
                 {
                     Owner = this
                 };
@@ -440,11 +454,83 @@ namespace TremorGuard
         private void RestoreFromTray()
         {
             Show();
+            if (_settings.UiScale <= 0)
+            {
+                ApplyUiScale(UiScaleHelper.ComputeAutoScale(this));
+            }
             if (WindowState == WindowState.Minimized)
             {
                 WindowState = WindowState.Normal;
             }
             Activate();
+        }
+
+        private void ZoomOutButton_Click(object sender, RoutedEventArgs e)
+            => ChangeManualScale(-UiScaleHelper.ScaleStep);
+
+        private void ZoomInButton_Click(object sender, RoutedEventArgs e)
+            => ChangeManualScale(UiScaleHelper.ScaleStep);
+
+        private void ChangeManualScale(double delta)
+        {
+            double next = UiScaleHelper.ClampScale(_currentScale + delta);
+            _settings.UiScale = next;
+            ApplyUiScale(next);
+            _settingsService.Save(_settings);
+        }
+
+        private void ResetScaleToAuto()
+        {
+            _settings.UiScale = 0;
+            ApplyUiScale(UiScaleHelper.ComputeAutoScale(this));
+            _settingsService.Save(_settings);
+        }
+
+        private void ApplyUiScale(double scale)
+        {
+            _currentScale = UiScaleHelper.ClampScale(scale);
+            UiScaleTransform.ScaleX = _currentScale;
+            UiScaleTransform.ScaleY = _currentScale;
+            MainWindowChrome.CaptionHeight = 42 * _currentScale;
+            ZoomPercentText.Text = $"{(int)Math.Round(_currentScale * 100)}%";
+            ZoomOutButton.IsEnabled = _currentScale > UiScaleHelper.MinScale + 0.001;
+            ZoomInButton.IsEnabled = _currentScale < UiScaleHelper.MaxScale - 0.001;
+
+            UiScaleHelper.ApplyWindowBounds(
+                this,
+                BaseWindowWidth,
+                BaseWindowHeight,
+                BaseMinWidth,
+                BaseMinHeight,
+                _currentScale);
+        }
+
+        protected override void OnPreviewKeyDown(System.Windows.Input.KeyEventArgs e)
+        {
+            if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) ==
+                System.Windows.Input.ModifierKeys.Control)
+            {
+                if (e.Key == System.Windows.Input.Key.OemPlus || e.Key == System.Windows.Input.Key.Add)
+                {
+                    ChangeManualScale(UiScaleHelper.ScaleStep);
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == System.Windows.Input.Key.OemMinus || e.Key == System.Windows.Input.Key.Subtract)
+                {
+                    ChangeManualScale(-UiScaleHelper.ScaleStep);
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == System.Windows.Input.Key.D0 || e.Key == System.Windows.Input.Key.NumPad0)
+                {
+                    ResetScaleToAuto();
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            base.OnPreviewKeyDown(e);
         }
 
         private void SliderStep_Click(object sender, RoutedEventArgs e)

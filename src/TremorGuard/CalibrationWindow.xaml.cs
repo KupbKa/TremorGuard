@@ -23,11 +23,17 @@ namespace TremorGuard
         private Stage _stage = Stage.Ready;
         public AppSettings RecommendedSettings { get; private set; }
 
-        public CalibrationWindow(HandCalibrationService calibration, AppSettings baseline)
+        public CalibrationWindow(HandCalibrationService calibration, AppSettings baseline, double uiScale = 1.0)
         {
             InitializeComponent();
             _calibration = calibration;
             _baseline = baseline;
+
+            double clampedScale = UiScaleHelper.ClampScale(uiScale);
+            UiScaleTransform.ScaleX = clampedScale;
+            UiScaleTransform.ScaleY = clampedScale;
+            CalWindowChrome.CaptionHeight = 42 * clampedScale;
+            UiScaleHelper.ApplyWindowBounds(this, 640, 520, 480, 400, clampedScale);
 
             _timer.Interval = TimeSpan.FromMilliseconds(50);
             _timer.Tick += Timer_Tick;

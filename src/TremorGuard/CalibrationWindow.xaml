@@ -11,7 +11,8 @@
         FontFamily="Segoe UI">
 
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="42"
+        <WindowChrome x:Name="CalWindowChrome"
+                      CaptionHeight="42"
                       ResizeBorderThickness="0"
                       GlassFrameThickness="0"
                       CornerRadius="0"
@@ -21,7 +22,10 @@
     <Border Background="{DynamicResource BgWindow}"
             BorderBrush="{DynamicResource BorderCard}"
             BorderThickness="1">
-        <Grid>
+        <Grid x:Name="RootContentGrid">
+            <Grid.LayoutTransform>
+                <ScaleTransform x:Name="UiScaleTransform" ScaleX="1" ScaleY="1"/>
+            </Grid.LayoutTransform>
             <Grid.RowDefinitions>
                 <RowDefinition Height="42"/>
                 <RowDefinition Height="*"/>

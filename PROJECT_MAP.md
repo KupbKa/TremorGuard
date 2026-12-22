@@ -12,7 +12,7 @@
 - `src/TremorGuard/Hooks/` — `NativeMethods`, `MouseHook`, `KeyboardHook`, `HotkeyManager`
 - `src/TremorGuard/Filters/` — `OneEuroFilter`, `MouseSmoother`, `InputDebouncer`, `UiTargetAssist`
 - `src/TremorGuard/Models/AppSettings.cs` — модель настроек
-- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `WindowThemeHelper`
+- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `UiScaleHelper`, `WindowThemeHelper`
 - `src/TremorGuard/Assets/app.ico` — минимальная 3-размерная иконка приложения (7.8 КБ)
 
 ## Ключевые элементы и связи
@@ -26,9 +26,9 @@
 - Модульность: файлы до 300–400 строк, обязательный `dotnet build`
 
 ## Текущий статус
-- Переведена шапка `MainWindow` и `CalibrationWindow` на `WindowChrome` с кнопками Свернуть/Развернуть/Закрыть в цветах темы
-- Добавлена локализация на 8 языков (`en`, `ru`, `es`, `zh-CN`, `de`, `fr`, `pt-BR`, `ja`) через меню выбора
-- Сгенерирована и подключена минимальная иконка `Assets/app.ico`
+- Реализовано адаптивное масштабирование UI (`UiScaleHelper`, `LayoutTransform`, автоопределение по DPI/разрешению, `А−`/`100%`/`А+`, `Ctrl`+`+`/`−`/`0`, сохранение и сброс в авторежим)
+- Добавлены кнопки `−`/`+` у всех слайдеров и разнесены кнопки нижней панели
+- Переведена шапка `MainWindow` и `CalibrationWindow` на `WindowChrome`, добавлена локализация на 8 языков и минимальная иконка `Assets/app.ico`
 - Собрано без ошибок (`TremorGuard.exe`, 0 предупреждений)
 
 ## Тупики и запрещённые подходы

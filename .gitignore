@@ -1,0 +1,22 @@
+# Сборка и IDE
+bin/
+obj/
+.vs/
+*.user
+*.suo
+output/
+_archive/
+
+# Медиафайлы
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mov
+*.avi
+*.mp3
+*.wav
+*.ogg
+*.bundle
+*.assets

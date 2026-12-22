@@ -1,0 +1,251 @@
+using System;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Threading;
+using TremorGuard.Filters;
+using TremorGuard.Hooks;
+using TremorGuard.Models;
+using TremorGuard.Services;
+
+namespace TremorGuard
+{
+    public partial class MainWindow : Window
+    {
+        private readonly SettingsService _settingsService = new SettingsService();
+        private readonly MouseSmoother _mouseSmoother = new MouseSmoother();
+        private readonly InputDebouncer _debouncer = new InputDebouncer();
+        private readonly UiTargetAssist _uiAssist = new UiTargetAssist();
+        private readonly MouseHook _mouseHook = new MouseHook();
+        private readonly KeyboardHook _keyboardHook = new KeyboardHook();
+        private readonly HotkeyManager _hotkeyManager = new HotkeyManager();
+        private readonly TrayService _trayService = new TrayService();
+        private readonly DispatcherTimer _statsTimer = new DispatcherTimer();
+
+        private AppSettings _settings;
+        private bool _isLoadingUi;
+        private bool _isExiting;
+
+        public MainWindow(bool startMinimized)
+        {
+            InitializeComponent();
+
+            _settings = _settingsService.Load();
+            _settings.StartWithWindows = StartupService.IsEnabled();
+
+            InitializeEngine();
+            LoadSettingsToUi();
+            ApplySettingsToFilters();
+
+            if (startMinimized)
+            {
+                // Создаём дескриптор окна без показа, чтобы глобальный хоткей Ctrl+Alt+P работал сразу
+                _hotkeyManager.Register(this);
+            }
+            else
+            {
+                SourceInitialized += (_, _) => _hotkeyManager.Register(this);
+            }
+
+            _statsTimer.Interval = TimeSpan.FromMilliseconds(500);
+            _statsTimer.Tick += (_, _) => UpdateStatsText();
+            _statsTimer.Start();
+        }
+
+        private void InitializeEngine()
+        {
+            _mouseHook.OnMouseMove = (x, y) =>
+            {
+                if (!_settings.MasterEnabled) return (x, y, false);
+
+                _uiAssist.UpdateCursorPosition(x, y);
+                bool overSmallTarget = _uiAssist.IsOverSmallTarget;
+                return _mouseSmoother.Process(x, y, overSmallTarget);
+            };
+
+            _mouseHook.OnMouseButton = (button, isDown) =>
+            {
+                if (!_settings.MasterEnabled) return false;
+                return _debouncer.ShouldSuppressMouseButton(button, isDown);
+            };
+
+            _keyboardHook.OnKeyEvent = (vk, isDown) =>
+            {
+                if (!_settings.MasterEnabled) return false;
+                return _debouncer.ShouldSuppressKey(vk, isDown);
+            };
+
+            _hotkeyManager.ToggleRequested += ToggleMasterState;
+
+            _trayService.OpenRequested += RestoreFromTray;
+            _trayService.ToggleRequested += ToggleMasterState;
+            _trayService.ExitRequested += ExitApplication;
+
+            _uiAssist.Start();
+            _mouseHook.Install();
+            _keyboardHook.Install();
+        }
+
+        private void LoadSettingsToUi()
+        {
+            _isLoadingUi = true;
+
+            MouseSmoothingCheck.IsChecked = _settings.MouseSmoothingEnabled;
+            SmoothingSlider.Value = _settings.SmoothingStrength;
+            DeadzoneSlider.Value = _settings.DeadzoneRadius;
+
+            UiAssistCheck.IsChecked = _settings.UiAssistEnabled;
+            SlowdownSlider.Value = _settings.TargetSlowdownFactor;
+
+            ClickFilterCheck.IsChecked = _settings.ClickFilterEnabled;
+            ClickDebounceSlider.Value = _settings.ClickDebounceMs;
+
+            KeyFilterCheck.IsChecked = _settings.KeyFilterEnabled;
+            KeyDebounceSlider.Value = _settings.KeyDebounceMs;
+
+            StartupCheck.IsChecked = _settings.StartWithWindows;
+
+            _isLoadingUi = false;
+            UpdateValueLabels();
+            UpdateMasterStatusUi();
+        }
+
+        private void ApplySettingsToFilters()
+        {
+            _mouseSmoother.Enabled = _settings.MouseSmoothingEnabled;
+            _mouseSmoother.ConfigureFromStrength(_settings.SmoothingStrength);
+            _mouseSmoother.DeadzoneRadius = _settings.DeadzoneRadius;
+            _mouseSmoother.TargetSlowdownFactor = _settings.TargetSlowdownFactor;
+
+            _uiAssist.Enabled = _settings.MasterEnabled && _settings.UiAssistEnabled;
+
+            _debouncer.ClickFilterEnabled = _settings.ClickFilterEnabled;
+            _debouncer.ClickDebounceMs = _settings.ClickDebounceMs;
+            _debouncer.KeyFilterEnabled = _settings.KeyFilterEnabled;
+            _debouncer.KeyDebounceMs = _settings.KeyDebounceMs;
+        }
+
+        private void SettingChanged(object sender, RoutedEventArgs e)
+        {
+            if (_isLoadingUi || _settings == null) return;
+
+            _settings.MouseSmoothingEnabled = MouseSmoothingCheck.IsChecked == true;
+            _settings.SmoothingStrength = Math.Round(SmoothingSlider.Value, 2);
+            _settings.DeadzoneRadius = (int)Math.Round(DeadzoneSlider.Value);
+
+            _settings.UiAssistEnabled = UiAssistCheck.IsChecked == true;
+            _settings.TargetSlowdownFactor = Math.Round(SlowdownSlider.Value, 2);
+
+            _settings.ClickFilterEnabled = ClickFilterCheck.IsChecked == true;
+            _settings.ClickDebounceMs = (int)Math.Round(ClickDebounceSlider.Value);
+
+            _settings.KeyFilterEnabled = KeyFilterCheck.IsChecked == true;
+            _settings.KeyDebounceMs = (int)Math.Round(KeyDebounceSlider.Value);
+
+            UpdateValueLabels();
+            ApplySettingsToFilters();
+            _settingsService.Save(_settings);
+        }
+
+        private void StartupCheck_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_isLoadingUi || _settings == null) return;
+
+            bool enable = StartupCheck.IsChecked == true;
+            _settings.StartWithWindows = enable;
+            StartupService.SetEnabled(enable);
+            _settingsService.Save(_settings);
+        }
+
+        private void ToggleMasterState()
+        {
+            _settings.MasterEnabled = !_settings.MasterEnabled;
+            _mouseSmoother.Reset();
+            _debouncer.Reset();
+            ApplySettingsToFilters();
+            UpdateMasterStatusUi();
+            _settingsService.Save(_settings);
+        }
+
+        private void UpdateMasterStatusUi()
+        {
+            bool active = _settings.MasterEnabled;
+            StatusTitleText.Text = active ? "ФИЛЬТРЫ АКТИВНЫ" : "ФИЛЬТРЫ НА ПАУЗЕ";
+            StatusTitleText.Foreground = new SolidColorBrush(active
+                ? Color.FromRgb(74, 222, 128)
+                : Color.FromRgb(251, 191, 36));
+
+            MasterToggleButton.Content = active ? "Поставить на паузу" : "Включить фильтры";
+            MasterToggleButton.Background = new SolidColorBrush(active
+                ? Color.FromRgb(22, 163, 74)
+                : Color.FromRgb(217, 119, 6));
+
+            _trayService.UpdateState(active);
+        }
+
+        private void UpdateValueLabels()
+        {
+            SmoothingValueText.Text = $"{(int)Math.Round(SmoothingSlider.Value * 100)}%";
+            DeadzoneValueText.Text = $"{(int)Math.Round(DeadzoneSlider.Value)} px";
+            SlowdownValueText.Text = $"{(int)Math.Round(SlowdownSlider.Value * 100)}%";
+            ClickDebounceValueText.Text = $"{(int)Math.Round(ClickDebounceSlider.Value)} мс";
+            KeyDebounceValueText.Text = $"{(int)Math.Round(KeyDebounceSlider.Value)} мс";
+        }
+
+        private void UpdateStatsText()
+        {
+            StatsText.Text =
+                $"Отфильтровано: {_debouncer.SuppressedClicksCount} кликов, {_debouncer.SuppressedKeysCount} нажатий клавиш · Пауза: Ctrl+Alt+P";
+        }
+
+        private void MasterToggleButton_Click(object sender, RoutedEventArgs e) => ToggleMasterState();
+
+        private void ResetButton_Click(object sender, RoutedEventArgs e)
+        {
+            bool startup = _settings.StartWithWindows;
+            _settings = new AppSettings { StartWithWindows = startup };
+            _mouseSmoother.Reset();
+            _debouncer.Reset();
+            LoadSettingsToUi();
+            ApplySettingsToFilters();
+            _settingsService.Save(_settings);
+        }
+
+        private void HideToTrayButton_Click(object sender, RoutedEventArgs e) => Hide();
+
+        private void RestoreFromTray()
+        {
+            Show();
+            if (WindowState == WindowState.Minimized)
+            {
+                WindowState = WindowState.Normal;
+            }
+            Activate();
+        }
+
+        private void ExitButton_Click(object sender, RoutedEventArgs e) => ExitApplication();
+
+        private void ExitApplication()
+        {
+            _isExiting = true;
+            _statsTimer.Stop();
+            _hotkeyManager.Dispose();
+            _mouseHook.Dispose();
+            _keyboardHook.Dispose();
+            _uiAssist.Dispose();
+            _trayService.Dispose();
+            Application.Current.Shutdown();
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (!_isExiting)
+            {
+                e.Cancel = true;
+                Hide();
+                return;
+            }
+            base.OnClosing(e);
+        }
+    }
+}

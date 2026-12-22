@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Build Release
+        shell: pwsh
+        run: dotnet build src/TremorGuard/TremorGuard.csproj -c Release
+
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $exe = "src/TremorGuard/bin/Release/net472/TremorGuard.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  TremorGuard.exe" | Out-File -FilePath "TremorGuard.exe.sha256" -Encoding ascii
+          "EXE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Generate build provenance attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: src/TremorGuard/bin/Release/net472/TremorGuard.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $notes = @(
+            "Automated GitHub Actions build from tag ``$tag`` (.NET Framework 4.7.2, standalone Windows executable).",
+            "",
+            "### Verification",
+            "- **SHA-256 (``TremorGuard.exe``):** ``$env:EXE_SHA256``",
+            "- **Build Provenance Attestation:**",
+            "  ``````powershell",
+            "  gh attestation verify TremorGuard.exe --owner KupbKa",
+            "  ``````"
+          ) -join "`n"
+          gh release create $tag `
+            src/TremorGuard/bin/Release/net472/TremorGuard.exe `
+            TremorGuard.exe.sha256 `
+            --title "TremorGuard $tag" `
+            --notes $notes

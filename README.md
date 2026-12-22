@@ -43,3 +43,19 @@ The compiled executable will be at:
 1. Run `TremorGuard.exe` (or download it from [Releases](https://github.com/KupbKa/TremorGuard/releases)).
 2. Choose a quick profile or run **8-Second Calibration** to tune settings to your hand.
 3. Use `Ctrl+Alt+P` at any time to pause or resume input filtering, or control it from the system tray icon.
+
+## Security & Privacy
+
+- **100% Offline & Zero Telemetry:** TremorGuard makes no network requests, includes no analytics/telemetry, and stores settings only locally on your machine.
+- **Zero Third-Party Dependencies:** Built purely on the built-in Windows `.NET Framework 4.7.2` (`net472`) with no external NuGet packages.
+- **Why Low-Level Hooks Are Used:** TremorGuard uses Windows `WH_MOUSE_LL` and `WH_KEYBOARD_LL` hooks solely to smooth cursor movement and filter accidental clicks/keystrokes in real time. No keystrokes or mouse activity are logged, saved, or transmitted. Because global input hooks can occasionally trigger heuristic false positives in antivirus scanners or Windows SmartScreen, every release is built transparently via [GitHub Actions](.github/workflows/release.yml).
+- **Verifying Releases:**
+  - Compare the downloaded executable against the `.sha256` file attached to each release (`Get-FileHash TremorGuard.exe -Algorithm SHA256`).
+  - Verify GitHub's cryptographic build provenance attestation to confirm the binary was built directly from this repository's source code:
+    ```powershell
+    gh attestation verify TremorGuard.exe --owner KupbKa
+    ```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE) — anyone is free to use, copy, modify, and distribute it.

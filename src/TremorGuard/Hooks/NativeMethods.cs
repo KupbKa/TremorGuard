@@ -86,8 +86,11 @@ namespace TremorGuard.Hooks
         public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
         public const uint INPUT_MOUSE = 0;
+        public const uint INPUT_KEYBOARD = 1;
         public const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
         public const uint MOUSEEVENTF_LEFTUP = 0x0004;
+        public const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
+        public const uint KEYEVENTF_KEYUP = 0x0002;
 
         [StructLayout(LayoutKind.Sequential)]
         public struct MOUSEINPUT
@@ -101,13 +104,33 @@ namespace TremorGuard.Hooks
         }
 
         [StructLayout(LayoutKind.Sequential)]
+        public struct KEYBDINPUT
+        {
+            public ushort wVk;
+            public ushort wScan;
+            public uint dwFlags;
+            public uint time;
+            public IntPtr dwExtraInfo;
+        }
+
+        [StructLayout(LayoutKind.Explicit)]
+        public struct INPUTUNION
+        {
+            [FieldOffset(0)] public MOUSEINPUT mi;
+            [FieldOffset(0)] public KEYBDINPUT ki;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
         public struct INPUT
         {
             public uint type;
-            public MOUSEINPUT mi;
+            public INPUTUNION u;
         }
 
         [DllImport("user32.dll", SetLastError = true)]
         public static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
+
+        [DllImport("user32.dll")]
+        public static extern uint MapVirtualKey(uint uCode, uint uMapType);
     }
 }

@@ -21,6 +21,8 @@ namespace TremorGuard
         private readonly HotkeyManager _hotkeyManager = new HotkeyManager();
         private readonly TrayService _trayService = new TrayService();
         private readonly ClickAssistService _clickAssist = new ClickAssistService();
+        private readonly SlowKeysService _slowKeys = new SlowKeysService();
+        private readonly DwellIndicatorWindow _dwellIndicator = new DwellIndicatorWindow();
         private readonly HandCalibrationService _calibrationService = new HandCalibrationService();
         private readonly DispatcherTimer _statsTimer = new DispatcherTimer();
         private readonly DispatcherTimer _dwellTimer = new DispatcherTimer();
@@ -72,12 +74,25 @@ namespace TremorGuard
             _statsTimer.Tick += (_, _) => UpdateStatsText();
             _statsTimer.Start();
 
-            _dwellTimer.Interval = TimeSpan.FromMilliseconds(50);
+            _dwellTimer.Interval = TimeSpan.FromMilliseconds(20);
             _dwellTimer.Tick += (_, _) =>
             {
                 if (_settings.MasterEnabled && !_isCalibrating)
                 {
+                    _slowKeys.Tick();
                     _clickAssist.Tick();
+                    if (_clickAssist.TryGetDwellProgress(out int dx, out int dy, out double progress))
+                    {
+                        _dwellIndicator.UpdateProgress(dx, dy, progress);
+                    }
+                    else
+                    {
+                        _dwellIndicator.HideIndicator();
+                    }
+                }
+                else
+                {
+                    _dwellIndicator.HideIndicator();
                 }
             };
             _dwellTimer.Start();
@@ -138,7 +153,8 @@ namespace TremorGuard
                 }
 
                 if (_isCalibrating || !_settings.MasterEnabled) return false;
-                return _debouncer.ShouldSuppressKey(vk, isDown);
+                if (_debouncer.ShouldSuppressKey(vk, isDown)) return true;
+                return _slowKeys.ShouldSuppressKey(vk, isDown);
             };
 
             _hotkeyManager.ToggleRequested += ToggleMasterState;
@@ -179,6 +195,8 @@ namespace TremorGuard
 
             KeyFilterCheck.IsChecked = _settings.KeyFilterEnabled;
             KeyDebounceSlider.Value = _settings.KeyDebounceMs;
+            SlowKeysCheck.IsChecked = _settings.SlowKeysEnabled;
+            SlowKeysSlider.Value = _settings.SlowKeysMs;
 
             StatusNotifyCheck.IsChecked = _settings.StatusNotificationsEnabled;
             StartupCheck.IsChecked = _settings.StartWithWindows;
@@ -220,6 +238,14 @@ namespace TremorGuard
             if (!_clickAssist.ClickLockEnabled && !_clickAssist.DwellClickEnabled)
             {
                 _clickAssist.Reset();
+                _dwellIndicator.HideIndicator();
+            }
+
+            _slowKeys.Enabled = _settings.MasterEnabled && _settings.SlowKeysEnabled;
+            _slowKeys.HoldThresholdMs = _settings.SlowKeysMs;
+            if (!_slowKeys.Enabled)
+            {
+                _slowKeys.Reset();
             }
         }
 
@@ -249,6 +275,8 @@ namespace TremorGuard
 
             _settings.KeyFilterEnabled = KeyFilterCheck.IsChecked == true;
             _settings.KeyDebounceMs = (int)Math.Round(KeyDebounceSlider.Value);
+            _settings.SlowKeysEnabled = SlowKeysCheck.IsChecked == true;
+            _settings.SlowKeysMs = (int)Math.Round(SlowKeysSlider.Value);
             _settings.StatusNotificationsEnabled = StatusNotifyCheck.IsChecked == true;
 
             UpdateValueLabels();
@@ -273,6 +301,8 @@ namespace TremorGuard
             _mouseSmoother.Reset();
             _debouncer.Reset();
             _clickAssist.Reset();
+            _slowKeys.Reset();
+            _dwellIndicator.HideIndicator();
             ApplySettingsToFilters();
             UpdateMasterStatusUi();
             _settingsService.Save(_settings);
@@ -388,6 +418,8 @@ namespace TremorGuard
 
             KeyFilterCheck.Content = LocalizationService.T("ChkKeyFilter");
             KeyRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
+            SlowKeysCheck.Content = LocalizationService.T("ChkSlowKeys");
+            SlowKeysHoldLabel.Text = LocalizationService.T("LblSlowKeysHold");
             StatusNotifyCheck.Content = LocalizationService.T("ChkStatusNotify");
             StartupCheck.Content = LocalizationService.T("ChkStartup");
 
@@ -429,6 +461,8 @@ namespace TremorGuard
             _mouseSmoother.Reset();
             _debouncer.Reset();
             _clickAssist.Reset();
+            _slowKeys.Reset();
+            _dwellIndicator.HideIndicator();
             LoadSettingsToUi();
             ApplySettingsToFilters();
             _settingsService.Save(_settings);
@@ -517,6 +551,7 @@ namespace TremorGuard
             ClickLockHoldValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(ClickLockHoldSlider.Value));
             DwellClickValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(DwellClickSlider.Value));
             KeyDebounceValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(KeyDebounceSlider.Value));
+            SlowKeysValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(SlowKeysSlider.Value));
         }
 
         private void UpdateStatsText()
@@ -524,7 +559,7 @@ namespace TremorGuard
             StatsText.Text = LocalizationService.F(
                 "StatsFormat",
                 _debouncer.SuppressedClicksCount,
-                _debouncer.SuppressedKeysCount);
+                _debouncer.SuppressedKeysCount + _slowKeys.SuppressedCount);
         }
 
         private void MasterToggleButton_Click(object sender, RoutedEventArgs e) => ToggleMasterState();
@@ -597,6 +632,8 @@ namespace TremorGuard
             _mouseSmoother.Reset();
             _debouncer.Reset();
             _clickAssist.Reset();
+            _slowKeys.Reset();
+            _dwellIndicator.HideIndicator();
             LoadSettingsToUi();
             ApplySettingsToFilters();
             _settingsService.Save(_settings);
@@ -727,6 +764,8 @@ namespace TremorGuard
             _statsTimer.Stop();
             _dwellTimer.Stop();
             _clickAssist.Reset();
+            _slowKeys.Reset();
+            _dwellIndicator.Close();
             _hotkeyManager.Dispose();
             _mouseHook.Dispose();
             _keyboardHook.Dispose();

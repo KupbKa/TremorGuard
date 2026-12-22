@@ -140,7 +140,7 @@ namespace TremorGuard
             LiveStatsText.Text = summary;
 
             RetryButton.Visibility = Visibility.Visible;
-            PrimaryButton.Content = LocalizationService.T("CalBtnApply");
+            PrimaryButton.Content = LocalizationService.T("CalBtnDone");
             PrimaryButton.Visibility = Visibility.Visible;
 
             SettingsAutoApplied?.Invoke(recommended);

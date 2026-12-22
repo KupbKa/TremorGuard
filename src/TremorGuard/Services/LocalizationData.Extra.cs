@@ -36,6 +36,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "Clic automatique au survol (Dwell Click)",
             ["LblDwellDelay"] = "Délai avant clic :",
             ["ChkKeyFilter"] = "Bloquer les doubles frappes accidentelles",
+            ["ChkSlowKeys"] = "Ignorer les appuis brefs accidentels (Slow Keys)",
+            ["LblSlowKeysHold"] = "Maintien minimal :",
             ["ChkScrollFilter"] = "Filtrer les crans accidentels de la molette",
             ["ChkStatusNotify"] = "Son et notification lors de la pause (Ctrl+Alt+P)",
             ["ChkStartup"] = "Démarrer avec Windows (réduit dans la barre)",
@@ -72,6 +74,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ Réessayer",
             ["CalBtnStart"] = "▶ Démarrer (8 s)",
             ["CalBtnApply"] = "✓ Appliquer",
+            ["CalBtnDone"] = "✓ Terminé",
             ["CalSummary"] = "• Tremblement (90%) : {0:F1} px (pic : {1:F0} px/s)\n• Clics accidentels : {2}\n\nValeurs recommandées :\n— Lissage : {3}%, zone morte : {4} px\n— Seuil d'à-coup : {5} px/s, vitesse sur boutons : {6}%\n— Anti-rebond clic : {7} ms, maintien clic : {8} ms"
         };
 
@@ -107,6 +110,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "Clique automático ao pairar (Dwell Click)",
             ["LblDwellDelay"] = "Atraso para clicar:",
             ["ChkKeyFilter"] = "Bloquear teclas duplas acidentais",
+            ["ChkSlowKeys"] = "Ignorar toques curtos acidentais (Slow Keys)",
+            ["LblSlowKeysHold"] = "Tempo mínimo:",
             ["ChkScrollFilter"] = "Filtrar rolagens acidentais da roda do mouse",
             ["ChkStatusNotify"] = "Som e aviso flutuante ao pausar (Ctrl+Alt+P)",
             ["ChkStartup"] = "Iniciar com o Windows (minimizado na bandeja)",
@@ -143,6 +148,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ Repetir",
             ["CalBtnStart"] = "▶ Iniciar teste (8 s)",
             ["CalBtnApply"] = "✓ Aplicar",
+            ["CalBtnDone"] = "✓ Concluído",
             ["CalSummary"] = "• Tremor da mão (90%): {0:F1} px (pico: {1:F0} px/s)\n• Cliques acidentais: {2}\n\nValores recomendados:\n— Suavização: {3}%, zona morta: {4} px\n— Limite de brusquidão: {5} px/s, velocidade nos botões: {6}%\n— Antirrebote de clique: {7} ms, fixação de clique: {8} ms"
         };
 
@@ -178,6 +184,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "悬停自动点击 (Dwell Click)",
             ["LblDwellDelay"] = "悬停延迟：",
             ["ChkKeyFilter"] = "拦截误触导致的键盘连击",
+            ["ChkSlowKeys"] = "忽略短暂误触按键 (慢速键)",
+            ["LblSlowKeysHold"] = "最短按住时间：",
             ["ChkScrollFilter"] = "过滤鼠标滚轮误触滚动",
             ["ChkStatusNotify"] = "切换暂停时播放提示音并弹窗 (Ctrl+Alt+P)",
             ["ChkStartup"] = "随 Windows 启动（最小化到托盘）",
@@ -214,6 +222,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ 重试",
             ["CalBtnStart"] = "▶ 开始测试 (8 秒)",
             ["CalBtnApply"] = "✓ 应用设置",
+            ["CalBtnDone"] = "✓ 完成",
             ["CalSummary"] = "• 手部抖动 (90%)：{0:F1} px（峰值速度：{1:F0} px/s）\n• 测试期间误点击：{2}\n\n推荐参数：\n— 平滑强度：{3}%，静止死区：{4} px\n— 猛跳阈值：{5} px/s，按钮速度：{6}%\n— 点击防抖：{7} ms，点击锁定：{8} ms"
         };
 
@@ -249,6 +258,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "ホバー自動クリック (Dwell Click)",
             ["LblDwellDelay"] = "クリックまでの時間：",
             ["ChkKeyFilter"] = "誤操作による連続キー入力を防止",
+            ["ChkSlowKeys"] = "誤った一瞬のキー接触を無視 (スローキー)",
+            ["LblSlowKeysHold"] = "最小保持時間：",
             ["ChkScrollFilter"] = "マウスホイールの誤スクロールを除外",
             ["ChkStatusNotify"] = "一時停止の切替時に音とポップアップで通知 (Ctrl+Alt+P)",
             ["ChkStartup"] = "Windows と同時に起動（トレイに最小化）",
@@ -285,6 +296,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ やり直す",
             ["CalBtnStart"] = "▶ テスト開始 (8秒)",
             ["CalBtnApply"] = "✓ 設定を適用",
+            ["CalBtnDone"] = "✓ 完了",
             ["CalSummary"] = "• 手の震え (90%)：{0:F1} px（最大速度：{1:F0} px/s）\n• テスト中の誤クリック：{2}\n\n推奨値：\n— スムージング：{3}%、デッドゾーン：{4} px\n— 急飛びしきい値：{5} px/s、ボタン速度：{6}%\n— クリック防止：{7} ms、位置固定：{8} ms"
         };
     }

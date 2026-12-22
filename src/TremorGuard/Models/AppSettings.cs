@@ -31,6 +31,8 @@ namespace TremorGuard.Models
 
         [DataMember] public bool KeyFilterEnabled { get; set; } = true;
         [DataMember] public int KeyDebounceMs { get; set; } = 100;
+        [DataMember] public bool SlowKeysEnabled { get; set; } = false;
+        [DataMember] public int SlowKeysMs { get; set; } = 80;
 
         [DataMember] public bool StatusNotificationsEnabled { get; set; } = true;
         [DataMember] public bool StartWithWindows { get; set; } = false;
@@ -63,6 +65,8 @@ namespace TremorGuard.Models
             DwellClickMs = 1000;
             KeyFilterEnabled = true;
             KeyDebounceMs = 100;
+            SlowKeysEnabled = false;
+            SlowKeysMs = 80;
             StatusNotificationsEnabled = true;
             ThemeMode = "Dark";
             Language = "en";

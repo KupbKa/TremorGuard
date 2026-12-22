@@ -36,6 +36,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "Auto-click on hover (Dwell Click)",
             ["LblDwellDelay"] = "Hover delay:",
             ["ChkKeyFilter"] = "Block accidental double key presses",
+            ["ChkSlowKeys"] = "Ignore brief accidental key touches (Slow Keys)",
+            ["LblSlowKeysHold"] = "Min hold time:",
             ["ChkScrollFilter"] = "Filter accidental mouse wheel ticks",
             ["ChkStatusNotify"] = "Sound and popup alert on pause toggle (Ctrl+Alt+P)",
             ["ChkStartup"] = "Start with Windows (minimized to tray)",
@@ -72,6 +74,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ Retry",
             ["CalBtnStart"] = "▶ Start Test (8 sec)",
             ["CalBtnApply"] = "✓ Apply Settings",
+            ["CalBtnDone"] = "✓ Done",
             ["CalSummary"] = "• Hand tremor (90%): {0:F1} px (peak speed: {1:F0} px/s)\n• Accidental clicks during test: {2}\n\nRecommended values:\n— Smoothing: {3}%, deadzone: {4} px\n— Jerk threshold: {5} px/s, button speed: {6}%\n— Click debounce: {7} ms, click freeze: {8} ms"
         };
 
@@ -107,6 +110,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "Автоклик при наведении курсора (Dwell Click)",
             ["LblDwellDelay"] = "Пауза до клика:",
             ["ChkKeyFilter"] = "Отсекать случайные двойные нажатия клавиш",
+            ["ChkSlowKeys"] = "Отсекать случайные короткие касания клавиш (Slow Keys)",
+            ["LblSlowKeysHold"] = "Мин. удержание:",
             ["ChkScrollFilter"] = "Фильтровать случайные прокрутки колёсика мыши",
             ["ChkStatusNotify"] = "Звук и всплывающее уведомление при паузе (Ctrl+Alt+P)",
             ["ChkStartup"] = "Запускать вместе с Windows (свёрнутым в трей)",
@@ -143,6 +148,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ Повторить",
             ["CalBtnStart"] = "▶ Начать тест (8 сек)",
             ["CalBtnApply"] = "✓ Применить настройки",
+            ["CalBtnDone"] = "✓ Готово",
             ["CalSummary"] = "• Зафиксировано колебаний руки (90%): {0:F1} px (пик скорости: {1:F0} px/с)\n• Случайных кликов за тест: {2}\n\nПодобраны параметры:\n— Сглаживание: {3}%, зона удержания: {4} px\n— Порог рывка: {5} px/с, скорость на кнопках: {6}%\n— Анти-дребезг кликов: {7} мс, удержание клика: {8} мс"
         };
 
@@ -178,6 +184,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "Clic automático al mantener cursor (Dwell Click)",
             ["LblDwellDelay"] = "Retraso del clic:",
             ["ChkKeyFilter"] = "Bloquear pulsaciones dobles accidentales",
+            ["ChkSlowKeys"] = "Ignorar toques breves accidentales (Slow Keys)",
+            ["LblSlowKeysHold"] = "Mantener mínimo:",
             ["ChkScrollFilter"] = "Filtrar giros accidentales de la rueda del ratón",
             ["ChkStatusNotify"] = "Sonido y aviso emergente al pausar (Ctrl+Alt+P)",
             ["ChkStartup"] = "Iniciar con Windows (minimizado en la bandeja)",
@@ -214,6 +222,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ Reintentar",
             ["CalBtnStart"] = "▶ Iniciar prueba (8 s)",
             ["CalBtnApply"] = "✓ Aplicar ajustes",
+            ["CalBtnDone"] = "✓ Listo",
             ["CalSummary"] = "• Temblor de mano (90%): {0:F1} px (pico: {1:F0} px/s)\n• Clics accidentales: {2}\n\nValores recomendados:\n— Suavizado: {3}%, zona muerta: {4} px\n— Umbral de sacudida: {5} px/s, velocidad en botones: {6}%\n— Antirrebote de clic: {7} ms, fijación de clic: {8} ms"
         };
 
@@ -249,6 +258,8 @@ namespace TremorGuard.Services
             ["ChkDwellClick"] = "Autoklick bei Verweilen (Dwell Click)",
             ["LblDwellDelay"] = "Verweildauer:",
             ["ChkKeyFilter"] = "Versehentliche doppelte Tastenanschläge blockieren",
+            ["ChkSlowKeys"] = "Kurze versehentliche Tastendrücke ignorieren (Slow Keys)",
+            ["LblSlowKeysHold"] = "Mindest-Haltezeit:",
             ["ChkScrollFilter"] = "Versehentliches Mausrad-Scrollen filtern",
             ["ChkStatusNotify"] = "Ton und Einblendung bei Pause-Umschaltung (Strg+Alt+P)",
             ["ChkStartup"] = "Mit Windows starten (minimiert im Tray)",
@@ -285,6 +296,7 @@ namespace TremorGuard.Services
             ["CalBtnRetry"] = "↺ Wiederholen",
             ["CalBtnStart"] = "▶ Test starten (8 Sek.)",
             ["CalBtnApply"] = "✓ Übernehmen",
+            ["CalBtnDone"] = "✓ Fertig",
             ["CalSummary"] = "• Handtremor (90%): {0:F1} px (Spitze: {1:F0} px/s)\n• Fehlklicks im Test: {2}\n\nEmpfohlene Werte:\n— Glättung: {3}%, Totzone: {4} px\n— Ruck-Schwelle: {5} px/s, Tempo auf Schaltflächen: {6}%\n— Klick-Entprellung: {7} ms, Klick-Fixierung: {8} ms"
         };
     }

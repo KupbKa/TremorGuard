@@ -515,6 +515,28 @@
                                 <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="24,0,0,0"/>
                                 <TextBlock x:Name="KeyDebounceValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
+
+                            <CheckBox x:Name="SlowKeysCheck"
+                                      Content="Отсекать случайные короткие касания клавиш (Slow Keys)"
+                                      FontWeight="SemiBold"
+                                      Margin="0,12,0,0"
+                                      Checked="SettingChanged"
+                                      Unchecked="SettingChanged"/>
+
+                            <Grid Margin="38,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="95"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="SlowKeysHoldLabel" Text="Min hold time:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SlowKeysSlider}" Click="SliderStep_Click" Margin="0,0,24,0"/>
+                                <Slider x:Name="SlowKeysSlider" Grid.Column="2" Minimum="40" Maximum="200" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SlowKeysSlider}" Click="SliderStep_Click" Margin="24,0,0,0"/>
+                                <TextBlock x:Name="SlowKeysValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
 

@@ -111,6 +111,34 @@ namespace TremorGuard.Services
             }
         }
 
+        public bool TryGetDwellProgress(out int x, out int y, out double progress)
+        {
+            lock (_lock)
+            {
+                if (!DwellClickEnabled || !_hasDwellAnchor || _dwellClickedAtSpot || _isPhysicalDown || _isLocked || DwellClickMs <= 0)
+                {
+                    x = 0;
+                    y = 0;
+                    progress = 0;
+                    return false;
+                }
+
+                double elapsedMs = (double)(Stopwatch.GetTimestamp() - _anchorTicks) * 1000.0 / Stopwatch.Frequency;
+                if (elapsedMs < 80)
+                {
+                    x = 0;
+                    y = 0;
+                    progress = 0;
+                    return false;
+                }
+
+                x = _anchorX;
+                y = _anchorY;
+                progress = Math.Max(0.0, Math.Min(1.0, elapsedMs / DwellClickMs));
+                return true;
+            }
+        }
+
         public void Tick()
         {
             bool shouldClick = false;
@@ -157,9 +185,9 @@ namespace TremorGuard.Services
         {
             var inputs = new NativeMethods.INPUT[2];
             inputs[0].type = NativeMethods.INPUT_MOUSE;
-            inputs[0].mi.dwFlags = NativeMethods.MOUSEEVENTF_LEFTDOWN;
+            inputs[0].u.mi.dwFlags = NativeMethods.MOUSEEVENTF_LEFTDOWN;
             inputs[1].type = NativeMethods.INPUT_MOUSE;
-            inputs[1].mi.dwFlags = NativeMethods.MOUSEEVENTF_LEFTUP;
+            inputs[1].u.mi.dwFlags = NativeMethods.MOUSEEVENTF_LEFTUP;
             NativeMethods.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(NativeMethods.INPUT)));
         }
 
@@ -167,7 +195,7 @@ namespace TremorGuard.Services
         {
             var inputs = new NativeMethods.INPUT[1];
             inputs[0].type = NativeMethods.INPUT_MOUSE;
-            inputs[0].mi.dwFlags = NativeMethods.MOUSEEVENTF_LEFTUP;
+            inputs[0].u.mi.dwFlags = NativeMethods.MOUSEEVENTF_LEFTUP;
             NativeMethods.SendInput(1, inputs, Marshal.SizeOf(typeof(NativeMethods.INPUT)));
         }
     }

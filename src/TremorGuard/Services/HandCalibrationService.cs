@@ -229,6 +229,8 @@ namespace TremorGuard.Services
                 result.ClickLockHoldMs = baseline.ClickLockHoldMs;
                 result.DwellClickEnabled = baseline.DwellClickEnabled;
                 result.DwellClickMs = baseline.DwellClickMs;
+                result.SlowKeysEnabled = baseline.SlowKeysEnabled;
+                result.SlowKeysMs = baseline.SlowKeysMs;
 
                 string summary = LocalizationService.F(
                     "CalSummary",

@@ -20,8 +20,10 @@ namespace TremorGuard
         private readonly KeyboardHook _keyboardHook = new KeyboardHook();
         private readonly HotkeyManager _hotkeyManager = new HotkeyManager();
         private readonly TrayService _trayService = new TrayService();
+        private readonly ClickAssistService _clickAssist = new ClickAssistService();
         private readonly HandCalibrationService _calibrationService = new HandCalibrationService();
         private readonly DispatcherTimer _statsTimer = new DispatcherTimer();
+        private readonly DispatcherTimer _dwellTimer = new DispatcherTimer();
 
         private AppSettings _settings;
         private bool _isLoadingUi;
@@ -69,6 +71,16 @@ namespace TremorGuard
             _statsTimer.Interval = TimeSpan.FromMilliseconds(500);
             _statsTimer.Tick += (_, _) => UpdateStatsText();
             _statsTimer.Start();
+
+            _dwellTimer.Interval = TimeSpan.FromMilliseconds(50);
+            _dwellTimer.Tick += (_, _) =>
+            {
+                if (_settings.MasterEnabled && !_isCalibrating)
+                {
+                    _clickAssist.Tick();
+                }
+            };
+            _dwellTimer.Start();
         }
 
         private void InitializeEngine()
@@ -85,7 +97,9 @@ namespace TremorGuard
 
                 _uiAssist.UpdateCursorPosition(x, y);
                 bool overSmallTarget = _uiAssist.IsOverSmallTarget;
-                return _mouseSmoother.Process(x, y, overSmallTarget);
+                var res = _mouseSmoother.Process(x, y, overSmallTarget);
+                _clickAssist.ProcessMouseMove(res.x, res.y);
+                return res;
             };
 
             _mouseHook.OnMouseButton = (button, isDown) =>
@@ -98,6 +112,10 @@ namespace TremorGuard
 
                 if (_isCalibrating || !_settings.MasterEnabled) return false;
                 bool suppress = _debouncer.ShouldSuppressMouseButton(button, isDown, _mouseSmoother.MsSinceLastSpike);
+                if (!suppress)
+                {
+                    suppress = _clickAssist.ShouldSuppressMouseButton(button, isDown);
+                }
                 if (!suppress)
                 {
                     _mouseSmoother.NotifyClick(isDown);
@@ -154,6 +172,10 @@ namespace TremorGuard
             ScrollFilterCheck.IsChecked = _settings.ScrollFilterEnabled;
             ClickFreezeCheck.IsChecked = _settings.ClickFreezeEnabled;
             ClickFreezeSlider.Value = _settings.ClickFreezeMs;
+            ClickLockCheck.IsChecked = _settings.ClickLockEnabled;
+            ClickLockHoldSlider.Value = _settings.ClickLockHoldMs;
+            DwellClickCheck.IsChecked = _settings.DwellClickEnabled;
+            DwellClickSlider.Value = _settings.DwellClickMs;
 
             KeyFilterCheck.IsChecked = _settings.KeyFilterEnabled;
             KeyDebounceSlider.Value = _settings.KeyDebounceMs;
@@ -190,6 +212,15 @@ namespace TremorGuard
             _debouncer.ScrollFilterEnabled = _settings.ScrollFilterEnabled;
             _debouncer.KeyFilterEnabled = _settings.KeyFilterEnabled;
             _debouncer.KeyDebounceMs = _settings.KeyDebounceMs;
+
+            _clickAssist.ClickLockEnabled = _settings.MasterEnabled && _settings.ClickLockEnabled;
+            _clickAssist.ClickLockHoldMs = _settings.ClickLockHoldMs;
+            _clickAssist.DwellClickEnabled = _settings.MasterEnabled && _settings.DwellClickEnabled;
+            _clickAssist.DwellClickMs = _settings.DwellClickMs;
+            if (!_clickAssist.ClickLockEnabled && !_clickAssist.DwellClickEnabled)
+            {
+                _clickAssist.Reset();
+            }
         }
 
         private void SettingChanged(object sender, RoutedEventArgs e)
@@ -211,6 +242,10 @@ namespace TremorGuard
             _settings.ScrollFilterEnabled = ScrollFilterCheck.IsChecked == true;
             _settings.ClickFreezeEnabled = ClickFreezeCheck.IsChecked == true;
             _settings.ClickFreezeMs = (int)Math.Round(ClickFreezeSlider.Value);
+            _settings.ClickLockEnabled = ClickLockCheck.IsChecked == true;
+            _settings.ClickLockHoldMs = (int)Math.Round(ClickLockHoldSlider.Value);
+            _settings.DwellClickEnabled = DwellClickCheck.IsChecked == true;
+            _settings.DwellClickMs = (int)Math.Round(DwellClickSlider.Value);
 
             _settings.KeyFilterEnabled = KeyFilterCheck.IsChecked == true;
             _settings.KeyDebounceMs = (int)Math.Round(KeyDebounceSlider.Value);
@@ -237,6 +272,7 @@ namespace TremorGuard
             _settings.MasterEnabled = !_settings.MasterEnabled;
             _mouseSmoother.Reset();
             _debouncer.Reset();
+            _clickAssist.Reset();
             ApplySettingsToFilters();
             UpdateMasterStatusUi();
             _settingsService.Save(_settings);
@@ -352,6 +388,10 @@ namespace TremorGuard
             ScrollFilterCheck.Content = LocalizationService.T("ChkScrollFilter");
             ClickFreezeCheck.Content = LocalizationService.T("ChkClickFreeze");
             ClickHoldLabel.Text = LocalizationService.T("LblClickHold");
+            ClickLockCheck.Content = LocalizationService.T("ChkClickLock");
+            ClickLockHoldLabel.Text = LocalizationService.T("LblClickLockHold");
+            DwellClickCheck.Content = LocalizationService.T("ChkDwellClick");
+            DwellDelayLabel.Text = LocalizationService.T("LblDwellDelay");
 
             KeyFilterCheck.Content = LocalizationService.T("ChkKeyFilter");
             KeyRepeatLabel.Text = LocalizationService.T("LblBlockRepeat");
@@ -395,6 +435,7 @@ namespace TremorGuard
 
             _mouseSmoother.Reset();
             _debouncer.Reset();
+            _clickAssist.Reset();
             LoadSettingsToUi();
             ApplySettingsToFilters();
             _settingsService.Save(_settings);
@@ -480,6 +521,8 @@ namespace TremorGuard
             SlowdownValueText.Text = $"{(int)Math.Round(SlowdownSlider.Value * 100)}%";
             ClickDebounceValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(ClickDebounceSlider.Value));
             ClickFreezeValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(ClickFreezeSlider.Value));
+            ClickLockHoldValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(ClickLockHoldSlider.Value));
+            DwellClickValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(DwellClickSlider.Value));
             KeyDebounceValueText.Text = LocalizationService.F("UnitMs", (int)Math.Round(KeyDebounceSlider.Value));
         }
 
@@ -518,6 +561,7 @@ namespace TremorGuard
                 _isCalibrating = false;
                 _mouseSmoother.Reset();
                 _debouncer.Reset();
+                _clickAssist.Reset();
             }
         }
 
@@ -534,6 +578,7 @@ namespace TremorGuard
             };
             _mouseSmoother.Reset();
             _debouncer.Reset();
+            _clickAssist.Reset();
             LoadSettingsToUi();
             ApplySettingsToFilters();
             _settingsService.Save(_settings);
@@ -662,6 +707,8 @@ namespace TremorGuard
         {
             _isExiting = true;
             _statsTimer.Stop();
+            _dwellTimer.Stop();
+            _clickAssist.Reset();
             _hotkeyManager.Dispose();
             _mouseHook.Dispose();
             _keyboardHook.Dispose();

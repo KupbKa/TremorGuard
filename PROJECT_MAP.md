@@ -12,7 +12,7 @@
 - `src/TremorGuard/Hooks/` — `NativeMethods`, `MouseHook`, `KeyboardHook`, `HotkeyManager`
 - `src/TremorGuard/Filters/` — `OneEuroFilter`, `MouseSmoother`, `InputDebouncer`, `UiTargetAssist`
 - `src/TremorGuard/Models/AppSettings.cs` — модель настроек
-- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `ProfileService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `UiScaleHelper`, `StatusToastWindow`, `WindowThemeHelper`
+- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `ProfileService`, `ClickAssistService`, `HandCalibrationService`, `LocalizationService`, `LocalizationData.Core`, `LocalizationData.Extra`, `UiScaleHelper`, `StatusToastWindow`, `WindowThemeHelper`
 - `src/TremorGuard/Assets/app.ico` — минимальная 3-размерная иконка приложения (7.8 КБ)
 
 ## Ключевые элементы и связи
@@ -30,7 +30,7 @@
 - Добавлен фильтр случайной прокрутки колёсика (`ScrollFilterEnabled` в `MouseHook`/`InputDebouncer`)
 - Добавлены звуковой сигнал и всплывающее уведомление (`StatusToastWindow`) при переключении паузы (`Ctrl+Alt+P`)
 - Добавлены быстрые профили (`ProfileService`: Мягкий, Сбалансированный, Сильный тремор, Минимум задержек) в главное окно и меню трея
-- Следующий шаг плана: ClickLock / Dwell Click (Шаг 4)
+- Добавлены `ClickLock` (залипание перетаскивания) и `Dwell Click` (автоклик при наведении) в блок «Дополнительные опции» (`ClickAssistService`)
 - Собрано без ошибок (`TremorGuard.exe`, 0 предупреждений)
 
 ## Тупики и запрещённые подходы

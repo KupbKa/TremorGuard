@@ -445,6 +445,50 @@
                                 <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
                                 <TextBlock x:Name="ClickFreezeValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
+
+                            <CheckBox x:Name="ClickLockCheck"
+                                      Content="Залипание перетаскивания при удержании (ClickLock)"
+                                      FontWeight="SemiBold"
+                                      Margin="0,12,0,0"
+                                      Checked="SettingChanged"
+                                      Unchecked="SettingChanged"/>
+
+                            <Grid Margin="38,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="95"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="ClickLockHoldLabel" Text="Hold button for:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickLockHoldSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Slider x:Name="ClickLockHoldSlider" Grid.Column="2" Minimum="400" Maximum="1200" TickFrequency="100" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickLockHoldSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <TextBlock x:Name="ClickLockHoldValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <CheckBox x:Name="DwellClickCheck"
+                                      Content="Автоклик при наведении курсора (Dwell Click)"
+                                      FontWeight="SemiBold"
+                                      Margin="0,12,0,0"
+                                      Checked="SettingChanged"
+                                      Unchecked="SettingChanged"/>
+
+                            <Grid Margin="38,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="95"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="DwellDelayLabel" Text="Hover delay:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                                <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference DwellClickSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                                <Slider x:Name="DwellClickSlider" Grid.Column="2" Minimum="500" Maximum="2500" TickFrequency="100" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                                <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference DwellClickSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                                <TextBlock x:Name="DwellClickValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
 

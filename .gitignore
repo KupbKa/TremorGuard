@@ -7,6 +7,10 @@ obj/
 output/
 _archive/
 
+# Internal workspace instructions
+GEMINI.md
+PROJECT_MAP.md
+
 # Медиафайлы
 *.png
 *.jpg

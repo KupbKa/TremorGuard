@@ -20,10 +20,12 @@ namespace TremorGuard
         private readonly KeyboardHook _keyboardHook = new KeyboardHook();
         private readonly HotkeyManager _hotkeyManager = new HotkeyManager();
         private readonly TrayService _trayService = new TrayService();
+        private readonly HandCalibrationService _calibrationService = new HandCalibrationService();
         private readonly DispatcherTimer _statsTimer = new DispatcherTimer();
 
         private AppSettings _settings;
         private bool _isLoadingUi;
+        private bool _isCalibrating;
         private bool _isExiting;
 
         public MainWindow(bool startMinimized)
@@ -56,7 +58,13 @@ namespace TremorGuard
         {
             _mouseHook.OnMouseMove = (x, y) =>
             {
-                if (!_settings.MasterEnabled) return (x, y, false);
+                if (_calibrationService.IsRecording)
+                {
+                    _calibrationService.RecordMouseMove(x, y);
+                    return (x, y, false);
+                }
+
+                if (_isCalibrating || !_settings.MasterEnabled) return (x, y, false);
 
                 _uiAssist.UpdateCursorPosition(x, y);
                 bool overSmallTarget = _uiAssist.IsOverSmallTarget;
@@ -65,7 +73,13 @@ namespace TremorGuard
 
             _mouseHook.OnMouseButton = (button, isDown) =>
             {
-                if (!_settings.MasterEnabled) return false;
+                if (_calibrationService.IsRecording)
+                {
+                    _calibrationService.RecordMouseClick(isDown);
+                    return false;
+                }
+
+                if (_isCalibrating || !_settings.MasterEnabled) return false;
                 bool suppress = _debouncer.ShouldSuppressMouseButton(button, isDown, _mouseSmoother.MsSinceLastSpike);
                 if (!suppress)
                 {
@@ -76,7 +90,13 @@ namespace TremorGuard
 
             _keyboardHook.OnKeyEvent = (vk, isDown) =>
             {
-                if (!_settings.MasterEnabled) return false;
+                if (_calibrationService.IsRecording)
+                {
+                    _calibrationService.RecordKeyEvent(vk, isDown);
+                    return false;
+                }
+
+                if (_isCalibrating || !_settings.MasterEnabled) return false;
                 return _debouncer.ShouldSuppressKey(vk, isDown);
             };
 
@@ -288,6 +308,34 @@ namespace TremorGuard
         }
 
         private void MasterToggleButton_Click(object sender, RoutedEventArgs e) => ToggleMasterState();
+
+        private void CalibrateButton_Click(object sender, RoutedEventArgs e)
+        {
+            _isCalibrating = true;
+            try
+            {
+                var dlg = new CalibrationWindow(_calibrationService, _settings)
+                {
+                    Owner = this
+                };
+                if (dlg.ShowDialog() == true && dlg.RecommendedSettings != null)
+                {
+                    _settings = dlg.RecommendedSettings;
+                    _mouseSmoother.Reset();
+                    _debouncer.Reset();
+                    LoadSettingsToUi();
+                    ApplySettingsToFilters();
+                    _settingsService.Save(_settings);
+                }
+            }
+            finally
+            {
+                _calibrationService.StopRecording();
+                _isCalibrating = false;
+                _mouseSmoother.Reset();
+                _debouncer.Reset();
+            }
+        }
 
         private void ResetButton_Click(object sender, RoutedEventArgs e)
         {

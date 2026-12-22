@@ -72,6 +72,34 @@
         <!-- Основной блок настроек -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
+                <!-- Автонастройка под руку -->
+                <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="2" CornerRadius="12" Padding="18" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                            <TextBlock Text="Не знаете, какие значения выбрать?" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                            <TextBlock Text="Пройдите 8-секундный тест: просто держите мышку на одном месте, а программа сама замерит дрожь и случайные клики."
+                                       FontSize="14"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondary}"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="CalibrateButton"
+                                Grid.Column="1"
+                                Style="{StaticResource AccessibleButtonStyle}"
+                                Click="CalibrateButton_Click"
+                                Height="54"
+                                Padding="20,0"
+                                Background="{DynamicResource AccentBlue}"
+                                Foreground="White"
+                                BorderBrush="#93C5FD"
+                                Content="🎯 Автонастройка под руку"/>
+                    </Grid>
+                </Border>
+
                 <!-- Сглаживание мыши и рывки -->
                 <Border Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderCard}" BorderThickness="1.5" CornerRadius="12" Padding="18" Margin="0,0,0,14">
                     <StackPanel>

@@ -8,10 +8,11 @@
 - `src/TremorGuard/TremorGuard.csproj` — WPF-проект на `net472` (без NuGet)
 - `src/TremorGuard/App.xaml` / `App.xaml.cs` — точка входа, single-instance Mutex, `--minimized`
 - `src/TremorGuard/MainWindow.xaml` / `MainWindow.xaml.cs` — адаптивное окно настроек и координация фильтров
+- `src/TremorGuard/CalibrationWindow.xaml` / `CalibrationWindow.xaml.cs` — мастер 8-секундной автонастройки под руку
 - `src/TremorGuard/Hooks/` — `NativeMethods`, `MouseHook`, `KeyboardHook`, `HotkeyManager`
 - `src/TremorGuard/Filters/` — `OneEuroFilter`, `MouseSmoother`, `InputDebouncer`, `UiTargetAssist`
 - `src/TremorGuard/Models/AppSettings.cs` — модель настроек
-- `src/TremorGuard/Services/` — `SettingsService` (JSON), `StartupService` (реестр), `TrayService`
+- `src/TremorGuard/Services/` — `SettingsService`, `StartupService`, `TrayService`, `HandCalibrationService`
 
 ## Ключевые элементы и связи
 - `MouseHook` (`WH_MOUSE_LL`) -> `UiTargetAssist` + `MouseSmoother` (накопление дельты + One Euro Filter + ограничитель рывков) + `InputDebouncer` (debounce + защита от клика при рывке)
@@ -24,8 +25,8 @@
 - Модульность: файлы до 300–400 строк, обязательный `dotnet build`
 
 ## Текущий статус
-- Доступный UI (дальтоник-безопасная палитра, крупные чекбоксы и кнопки с рамками, 3 темы: Тёмная / Светлая / Контраст)
-- Собрано без ошибок (`TremorGuard.exe`, ~48 КБ), готово к тестированию
+- Добавлена автонастройка под руку (`HandCalibrationService` + `CalibrationWindow`: 8-секундный тест тремора и случайных кликов с автоподбором всех шкал)
+- Собрано без ошибок (`TremorGuard.exe`, 60 КБ), готово к тестированию
 
 ## Тупики и запрещённые подходы
 - Не вызывать UI Automation синхронно внутри `WH_MOUSE_LL` (риск таймаута хука Windows)

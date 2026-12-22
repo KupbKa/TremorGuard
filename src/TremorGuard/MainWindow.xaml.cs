@@ -447,6 +447,17 @@ namespace TremorGuard
             Activate();
         }
 
+        private void SliderStep_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is System.Windows.Controls.Button btn && btn.Tag is System.Windows.Controls.Slider slider)
+            {
+                double dir = string.Equals(btn.Content?.ToString(), "+", StringComparison.Ordinal) ? 1.0 : -1.0;
+                double step = slider.TickFrequency > 0 ? slider.TickFrequency : 1.0;
+                double next = Math.Max(slider.Minimum, Math.Min(slider.Maximum, slider.Value + dir * step));
+                slider.Value = Math.Round(next, 4);
+            }
+        }
+
         private void MinimizeButton_Click(object sender, RoutedEventArgs e)
             => WindowState = WindowState.Minimized;
 

@@ -184,23 +184,31 @@
                         <Grid Margin="38,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="85"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="SmoothStrengthLabel" Text="Smoothing strength:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="SmoothingSlider" Grid.Column="1" Minimum="0.1" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="SmoothingValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SmoothingSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="SmoothingSlider" Grid.Column="2" Minimum="0.1" Maximum="1.0" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SmoothingSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="SmoothingValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
 
                         <Grid Margin="38,6,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="85"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="DeadzoneLabel" Text="Hold-still deadzone:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="DeadzoneSlider" Grid.Column="1" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="DeadzoneValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference DeadzoneSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="DeadzoneSlider" Grid.Column="2" Minimum="0" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference DeadzoneSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="DeadzoneValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
 
                         <CheckBox x:Name="JerkFilterCheck"
@@ -213,12 +221,16 @@
                         <Grid Margin="38,6,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="JerkSpeedLabel" Text="Jerk speed threshold:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="MaxSpeedSlider" Grid.Column="1" Minimum="1000" Maximum="6000" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="MaxSpeedValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference MaxSpeedSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="MaxSpeedSlider" Grid.Column="2" Minimum="1000" Maximum="6000" TickFrequency="200" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference MaxSpeedSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="MaxSpeedValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -235,12 +247,16 @@
                         <Grid Margin="38,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="85"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ButtonSpeedLabel" Text="Speed on buttons:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="SlowdownSlider" Grid.Column="1" Minimum="0.2" Maximum="0.9" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="SlowdownValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference SlowdownSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="SlowdownSlider" Grid.Column="2" Minimum="0.2" Maximum="0.9" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference SlowdownSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="SlowdownValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -257,12 +273,16 @@
                         <Grid Margin="38,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="85"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ClickRepeatLabel" Text="Block repeat within:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="ClickDebounceSlider" Grid.Column="1" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="ClickDebounceValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickDebounceSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="ClickDebounceSlider" Grid.Column="2" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickDebounceSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="ClickDebounceValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
 
                         <CheckBox x:Name="BlockClickDuringSpikeCheck"
@@ -281,12 +301,16 @@
                         <Grid Margin="38,6,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="85"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="ClickHoldLabel" Text="Hold click position:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="ClickFreezeSlider" Grid.Column="1" Minimum="50" Maximum="400" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="ClickFreezeValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="ClickFreezeSlider" Grid.Column="2" Minimum="50" Maximum="400" TickFrequency="25" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference ClickFreezeSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="ClickFreezeValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -303,12 +327,16 @@
                         <Grid Margin="38,8,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="85"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="95"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="KeyRepeatLabel" Text="Block repeat within:" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
-                            <Slider x:Name="KeyDebounceSlider" Grid.Column="1" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
-                            <TextBlock x:Name="KeyDebounceValueText" Grid.Column="2" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Style="{StaticResource StepButtonStyle}" Content="−" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="0,0,8,0"/>
+                            <Slider x:Name="KeyDebounceSlider" Grid.Column="2" Minimum="30" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="SettingChanged"/>
+                            <Button Grid.Column="3" Style="{StaticResource StepButtonStyle}" Content="+" Tag="{x:Reference KeyDebounceSlider}" Click="SliderStep_Click" Margin="8,0,0,0"/>
+                            <TextBlock x:Name="KeyDebounceValueText" Grid.Column="4" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -325,37 +353,17 @@
             </StackPanel>
         </ScrollViewer>
 
-        <!-- Нижняя панель кнопок -->
+        <!-- Нижняя панель кнопок: опасные кнопки разнесены от основной -->
         <Grid Grid.Row="2" Margin="0,16,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <Button x:Name="ResetButton"
-                    Grid.Column="0"
-                    Style="{StaticResource AccessibleButtonStyle}"
-                    HorizontalAlignment="Left"
-                    Click="ResetButton_Click"
-                    Height="52"
-                    Padding="20,0"
-                    Content="↺ Сбросить по умолчанию"/>
-
-            <Button x:Name="HideToTrayButton"
-                    Grid.Column="1"
-                    Style="{StaticResource AccessibleButtonStyle}"
-                    Click="HideToTrayButton_Click"
-                    Height="52"
-                    Padding="22,0"
-                    Margin="0,0,12,0"
-                    Background="{DynamicResource AccentBlue}"
-                    Foreground="White"
-                    BorderBrush="#93C5FD"
-                    Content="▼ Свернуть в трей"/>
-
             <Button x:Name="ExitButton"
-                    Grid.Column="2"
+                    Grid.Column="0"
                     Style="{StaticResource AccessibleButtonStyle}"
                     Click="ExitButton_Click"
                     Height="52"
@@ -363,6 +371,26 @@
                     Background="{DynamicResource BtnExitBg}"
                     Foreground="{DynamicResource TextPrimary}"
                     Content="✕ Выход"/>
+
+            <Button x:Name="ResetButton"
+                    Grid.Column="1"
+                    Style="{StaticResource AccessibleButtonStyle}"
+                    Click="ResetButton_Click"
+                    Height="52"
+                    Padding="20,0"
+                    Margin="12,0,0,0"
+                    Content="↺ Сбросить по умолчанию"/>
+
+            <Button x:Name="HideToTrayButton"
+                    Grid.Column="3"
+                    Style="{StaticResource AccessibleButtonStyle}"
+                    Click="HideToTrayButton_Click"
+                    Height="52"
+                    Padding="22,0"
+                    Background="{DynamicResource AccentBlue}"
+                    Foreground="White"
+                    BorderBrush="#93C5FD"
+                    Content="▼ Свернуть в трей"/>
         </Grid>
     </Grid>
     </Grid>

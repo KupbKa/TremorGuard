@@ -47,7 +47,11 @@ namespace TremorGuard
             }
             else
             {
-                SourceInitialized += (_, _) => _hotkeyManager.Register(this);
+                SourceInitialized += (_, _) =>
+                {
+                    _hotkeyManager.Register(this);
+                    WindowThemeHelper.ApplyTitleBarTheme(this, _settings.ThemeMode);
+                };
             }
 
             _statsTimer.Interval = TimeSpan.FromMilliseconds(500);
@@ -338,6 +342,8 @@ namespace TremorGuard
                     ThemeButton.Content = LocalizationService.T("ThemeDark");
                     break;
             }
+
+            WindowThemeHelper.ApplyTitleBarTheme(this, mode);
         }
 
         private void UpdateValueLabels()

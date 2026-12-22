@@ -31,6 +31,7 @@ namespace TremorGuard
 
             _timer.Interval = TimeSpan.FromMilliseconds(50);
             _timer.Tick += Timer_Tick;
+            SourceInitialized += (_, _) => WindowThemeHelper.ApplyTitleBarTheme(this, _baseline.ThemeMode);
             ApplyLocalization();
         }
 

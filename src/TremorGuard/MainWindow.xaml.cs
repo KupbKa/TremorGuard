@@ -531,6 +531,7 @@ namespace TremorGuard
 
         private void CalibrateButton_Click(object sender, RoutedEventArgs e)
         {
+            var previousSettings = _settings;
             _isCalibrating = true;
             try
             {
@@ -538,11 +539,35 @@ namespace TremorGuard
                 {
                     Owner = this
                 };
+                dlg.RecordingStarted += () => _isCalibrating = true;
+                dlg.SettingsAutoApplied += applied =>
+                {
+                    _settings = applied;
+                    _isCalibrating = false;
+                    _mouseSmoother.Reset();
+                    _debouncer.Reset();
+                    _clickAssist.Reset();
+                    LoadSettingsToUi();
+                    ApplySettingsToFilters();
+                    _settingsService.Save(_settings);
+                };
+
                 if (dlg.ShowDialog() == true && dlg.RecommendedSettings != null)
                 {
                     _settings = dlg.RecommendedSettings;
                     _mouseSmoother.Reset();
                     _debouncer.Reset();
+                    _clickAssist.Reset();
+                    LoadSettingsToUi();
+                    ApplySettingsToFilters();
+                    _settingsService.Save(_settings);
+                }
+                else
+                {
+                    _settings = previousSettings;
+                    _mouseSmoother.Reset();
+                    _debouncer.Reset();
+                    _clickAssist.Reset();
                     LoadSettingsToUi();
                     ApplySettingsToFilters();
                     _settingsService.Save(_settings);

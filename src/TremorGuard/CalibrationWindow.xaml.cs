@@ -22,6 +22,8 @@ namespace TremorGuard
 
         private Stage _stage = Stage.Ready;
         public AppSettings RecommendedSettings { get; private set; }
+        public event Action<AppSettings> SettingsAutoApplied;
+        public event Action RecordingStarted;
 
         public CalibrationWindow(HandCalibrationService calibration, AppSettings baseline, double uiScale = 1.0)
         {
@@ -72,6 +74,7 @@ namespace TremorGuard
         private void BeginPreparation()
         {
             _calibration.StopRecording();
+            RecordingStarted?.Invoke();
             _stage = Stage.Preparing;
             _stopwatch.Restart();
 
@@ -138,6 +141,8 @@ namespace TremorGuard
             RetryButton.Visibility = Visibility.Visible;
             PrimaryButton.Content = LocalizationService.T("CalBtnApply");
             PrimaryButton.Visibility = Visibility.Visible;
+
+            SettingsAutoApplied?.Invoke(recommended);
         }
 
         private void CancelButton_Click(object sender, RoutedEventArgs e)
